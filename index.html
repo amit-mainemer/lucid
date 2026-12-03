@@ -164,6 +164,17 @@ h2 span { color: var(--muted); font-weight: 600; }
   .cases em { display: none; }
   .case-b { grid-template-columns: 1fr; }
 }
+.flowline { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.flowline div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.35; min-width: 92px; }
+.flowline div b { display: block; font-size: 14px; color: var(--ink); }
+.flowline div.new { border-color: var(--ink); background: var(--mist); }
+.flowline i { font-style: normal; align-self: center; color: var(--faint); }
+.panel .muted { color: var(--muted); font-weight: 400; }
+.checks.plain li::before { content: ""; }
+.panel ol.qs { padding-left: 20px; }
+.qs li { margin: 6px 0; }
+.qs span { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--sea); background: var(--mist); border-radius: 999px; padding: 2px 10px; }
+@media (max-width: 760px) { .flowline { flex-direction: column; gap: 2px; } .flowline i { transform: rotate(90deg); text-align: center; line-height: 1.2; font-size: 13px; } .flowline div { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 7px 12px; } .flowline div b { display: inline; } }
 .comment { border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
 .comment h5 { font-size: 16px; margin: 0 0 8px; font-weight: 600; line-height: 1.5; }
 .comment h5 code { font-size: 13px; color: var(--muted); font-weight: 400; }
@@ -298,6 +309,7 @@ dialog header div { display: flex; gap: 8px; }
           <button aria-selected="true" data-tab="ex-debug" data-icon="debugger">debugger</button>
           <button aria-selected="false" data-tab="ex-arch" data-icon="architect">architect</button>
           <button aria-selected="false" data-tab="ex-review" data-icon="code-reviewer">code-reviewer</button>
+          <button aria-selected="false" data-tab="ex-spec" data-icon="tech-spec-writer">tech-spec</button>
           <button aria-selected="false" data-tab="ex-test" data-icon="write-test-suites">test-suites</button>
         </div>
       </div>
@@ -384,6 +396,44 @@ WHERE id = $2 AND credits &gt;= $1;</pre>
         <div class="cm"><span class="sev l">L1</span><div><b>Magic string</b><p>Use <code>RefundStatus.PENDING</code>.</p></div></div>
       </div>
 
+      <div class="panel" id="ex-spec">
+        <div class="phead"><b>Tech spec · Product recommendations</b><span class="chip">Draft</span></div>
+
+        <h4>Overview</h4>
+        <p class="callout">Show "You might also like" on every product page. Personal picks for signed in shoppers, popular items for guests. Goal: +5% add to cart.</p>
+
+        <h4>Flow</h4>
+        <div class="flowline">
+          <div><b>Web app</b>product page</div><i>→</i>
+          <div><b>Gateway</b>auth, rate limit</div><i>→</i>
+          <div class="new"><b>Recs API</b>new</div><i>→</i>
+          <div class="new"><b>Recs service</b>new</div><i>→</i>
+          <div><b>Postgres</b>+ Redis cache</div>
+        </div>
+
+        <h4>Database</h4>
+        <div class="scroll"><table>
+          <tr><th>recommendations <span class="muted">(table)</span></th><th>Type</th><th>Notes</th></tr>
+          <tr><td>user_id</td><td><code>uuid</code></td><td>FK users, indexed</td></tr>
+          <tr><td>product_id</td><td><code>uuid</code></td><td>FK products</td></tr>
+          <tr><td>score</td><td><code>real</code></td><td>0 to 1</td></tr>
+          <tr><td>created_at</td><td><code>timestamptz</code></td><td>kept 30 days</td></tr>
+        </table></div>
+
+        <h4>API</h4>
+<pre>/v1/products/{id}/recommendations:
+  get:
+    summary: Up to 8 products to show next to this one
+    responses:
+      '200': { items: [Product] }
+      '404': Product not found</pre>
+
+        <h4>Config</h4>
+        <ul class="checks plain"><li><code>RECS_ENABLED</code> flag</li><li><code>RECS_CACHE_TTL=600</code></li><li><code>RECS_LIMIT=8</code></li></ul>
+
+        <h4>Open questions</h4>
+        <ol class="qs"><li>Hide items already in the cart? <span>Suggested: yes</span></li><li>Show on mobile app in v1? <span>Suggested: web first</span></li></ol>
+      </div>
       <div class="panel" id="ex-test">
         <div class="phead"><b>Product recommendations · test suite</b><span class="chip">REC · 8 cases</span></div>
 
