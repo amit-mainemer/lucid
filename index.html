@@ -347,7 +347,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const field = (() => {
   const canvas = document.getElementById("field");
   const ctx = canvas.getContext("2d");
-  const LINES = 42;
+  const LINES = 34;
   let w, h, dpr, mouse = { x: 0.5, y: 0.5 }, eased = { x: 0.5, y: 0.5 };
 
   function resize() {
@@ -359,15 +359,15 @@ const field = (() => {
 
   function ribbonY(x, i, t) {
     const u = x / w;
-    const center = h * (0.6 + 0.06 * Math.sin(u * 3.1 + t * 0.25) + (eased.y - 0.5) * 0.06);
-    const spread = h * 0.15 * Math.sin(u * 2.2 + t * 0.35 + (eased.x - 0.5) * 1.2);
+    const center = h * (0.6 + 0.04 * Math.sin(u * 2.6 + t * 0.08) + (eased.y - 0.5) * 0.02);
+    const spread = h * 0.13 * Math.sin(u * 2 + t * 0.11 + (eased.x - 0.5) * 0.4);
     const k = i / (LINES - 1) - 0.5;
-    return center + spread * k + Math.sin(u * 9 + t * 0.8 + k * 2) * 6 * (0.4 + Math.abs(k));
+    return center + spread * k + Math.sin(u * 6 + t * 0.22 + k * 2) * 3 * (0.4 + Math.abs(k));
   }
 
   function draw(t) {
     ctx.clearRect(0, 0, w, h);
-    eased.x += (mouse.x - eased.x) * 0.04; eased.y += (mouse.y - eased.y) * 0.04;
+    eased.x += (mouse.x - eased.x) * 0.015; eased.y += (mouse.y - eased.y) * 0.015;
     const step = Math.max(6, w / 180);
     for (let i = 0; i < LINES; i++) {
       const k = Math.abs(i / (LINES - 1) - 0.5) * 2;
@@ -376,7 +376,7 @@ const field = (() => {
         const y = ribbonY(x, i, t);
         x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = `rgba(10,10,10,${0.55 - k * 0.42})`;
+      ctx.strokeStyle = `rgba(10,10,10,${0.42 - k * 0.32})`;
       ctx.lineWidth = i === 0 || i === LINES - 1 ? 1.2 : 0.8;
       ctx.stroke();
     }
