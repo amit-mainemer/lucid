@@ -90,10 +90,32 @@ h2 span { color: var(--muted); font-weight: 600; }
 .panel p { margin: 0; }
 .panel pre { background: var(--sunken); border-radius: 8px; padding: 12px 14px; font-size: 13px; margin: 8px 0 0; overflow-x: auto; }
 .panel table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.panel .ptitle { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
+.panel ul, .panel ol { margin: 0; padding-left: 20px; }
+.panel li { margin: 4px 0; }
+.panel li pre { margin: 8px 0 4px; }
+.panel .ln { display: inline-block; width: 26px; color: var(--faint); user-select: none; }
+.panel .ln.mark { color: #b42318; font-weight: 600; }
+.panel .hl { color: #b42318; font-weight: 600; }
+.panel .ruled { margin-top: 14px; color: var(--muted); font-size: 15px; }
+.scroll { overflow-x: auto; }
+.panel table.score th, .panel table.score td { text-align: center; white-space: nowrap; }
+.panel table.score th:first-child, .panel table.score td:first-child { text-align: left; }
+.panel table.score tr.pick td { background: var(--mist); font-weight: 700; }
+.panel table.aspects td:first-child { font-weight: 600; white-space: nowrap; width: 140px; vertical-align: top; }
+.panel table.scores td:first-child { width: 160px; }
+.comment { border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
+.comment h5 { font-size: 16px; margin: 0 0 8px; font-weight: 600; line-height: 1.5; }
+.comment h5 code { font-size: 13px; color: var(--muted); font-weight: 400; }
+.comment p { margin: 4px 0; }
+.comment .why { color: var(--muted); font-size: 15px; }
+.sev.h { background: #fde9d7; border-color: #c2560c; color: #9a3d06; }
+.sev.m { background: #fdf3c4; border-color: #a37a00; color: #765800; }
+.sev.l { background: var(--sunken); border-color: var(--faint); color: var(--muted); }
+.sev.c { background: #b42318; border-color: #b42318; color: #fff; }
 .panel td, .panel th { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .panel th { color: var(--faint); font-weight: 500; font-size: 12px; }
 .sev { font: 600 11px var(--mono); padding: 2px 8px; border: 1px solid var(--ink); border-radius: 4px; margin-right: 8px; }
-.sev.c { background: var(--ink); color: #fff; }
 .meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 10px; }
 .meter i { width: 3px; height: 14px; background: var(--line); }
 .meter i.on { background: var(--ink); }
@@ -220,36 +242,146 @@ dialog header div { display: flex; gap: 8px; }
         </div>
       </div>
       <div class="panel on" id="ex-debug">
+        <p class="ptitle">Incident: user credit balances go wrong under load</p>
+
         <h4>Root cause</h4>
-        <p>The session cache key lost <code>tenantId</code> in <code>a41f9c2</code>.</p>
-        <h4>Impact</h4>
-        <p>14 users saw another tenant's dashboard since Dec 1.</p>
-        <h4>Evidence</h4>
-<pre>auth/session-cache.ts:22
-- const key = `sess:${tenantId}:${userId}`
-+ const key = `sess:${userId}`</pre>
-        <h4>Fix</h4>
-        <p>Put the tenant back in the key. Flush the cache. Add a test.</p>
+        <p>A lost update race in <code>CreditService.spend</code> (<code>src/credits/credit.service.ts:41</code>). It reads <code>users.credits</code>, subtracts in app code, then writes the result back. When two requests for the same user overlap, both read the same balance and the second write overwrites the first.</p>
+
+        <h4>Conclusion</h4>
+        <ul>
+          <li><b>Problem</b>: users can spend credits they don't have, and some purchases never deduct.</li>
+          <li><b>Impact</b>: 312 users, about $4,100 in unbilled usage since the 3.8 release on Nov 28.</li>
+          <li><b>Why it shows up</b>: 3.8 added parallel "export" jobs. Each job calls <code>spend()</code> at the same moment, so overlapping read and write is now common.</li>
+        </ul>
+
+        <h4>Evidence 1 · the code reads, then writes</h4>
+<pre><span class="ln">39</span> async spend(userId: string, amount: number) {
+<span class="ln">40</span>   const user = await this.users.findById(userId);
+<span class="ln mark">41</span>   const next = user.credits - amount;        // computed in app memory
+<span class="ln">42</span>   if (next &lt; 0) throw new InsufficientCredits();
+<span class="ln mark">43</span>   await this.users.update(userId, { credits: next }); // blind overwrite
+<span class="ln">44</span> }</pre>
+
+        <h4>Evidence 2 · the logs show two reads before two writes</h4>
+<pre>12:04:51.102  req=a91  user=u_77  read  credits=100
+12:04:51.104  req=b33  user=u_77  read  credits=100
+12:04:51.139  req=a91  user=u_77  write credits=60   (spent 40)
+12:04:51.141  req=b33  user=u_77  write credits=70   (spent 30)
+<span class="hl">expected 30, stored 70: 40 credits lost</span></pre>
+
+        <h4>Evidence 3 · no lock, no version</h4>
+<pre>\d users
+ credits  integer  not null
+ -- no version column, no row lock, no CHECK (credits &gt;= 0)</pre>
+
+        <p class="ruled">Ruled out: cache staleness (Redis is not used on this path), and a double click (request ids differ and come from two job workers).</p>
+
+        <h4>Suggested solution</h4>
+        <ol>
+          <li><b>Code</b>: make the update atomic in one statement.
+<pre>UPDATE users SET credits = credits - $1
+WHERE id = $2 AND credits &gt;= $1
+RETURNING credits;   -- 0 rows means insufficient credits</pre></li>
+          <li><b>Database</b>: add <code>CHECK (credits &gt;= 0)</code> as a safety net.</li>
+          <li><b>Data</b>: rebuild balances for the 312 users from <code>credit_ledger</code>.</li>
+          <li><b>Prevent</b>: a test that fires 50 parallel <code>spend()</code> calls and asserts the final balance.</li>
+        </ol>
       </div>
+
       <div class="panel" id="ex-arch">
-        <table>
-          <tr><th>Option</th><th>Works</th><th>Scales</th><th>Recovers</th><th>Secure</th><th>Simple</th></tr>
-          <tr><td>Eager join</td><td>8</td><td>6</td><td>7</td><td>8</td><td><b>9</b></td></tr>
-          <tr><td>Dataloader</td><td><b>9</b></td><td><b>9</b></td><td><b>8</b></td><td>8</td><td>7</td></tr>
-        </table>
-        <h4>Pick</h4>
-        <p>Eager join today. Dataloader once pages pass 500 rows.</p>
+        <p class="ptitle">Architecture: a new billing service</p>
+
+        <h4>Summary</h4>
+        <p>Billing lives inside the orders module today: prices are floats, Stripe calls run inside the request, and a failed webhook means a lost payment. Three options compared below. Recommendation: <b>option B</b>, a separate billing module with a ledger, an outbox and a Stripe adapter.</p>
+
+        <h4>Findings in the current code</h4>
+        <div class="scroll"><table>
+          <tr><th>#</th><th>Problem</th><th>Where</th><th>Severity</th></tr>
+          <tr><td>A1</td><td>Money stored as <code>float</code></td><td><code>orders.total</code></td><td><span class="sev c">Critical</span></td></tr>
+          <tr><td>A2</td><td>Stripe called inside the HTTP request, no timeout</td><td><code>orders/checkout.ts:72</code></td><td><span class="sev h">High</span></td></tr>
+          <tr><td>A3</td><td>Webhooks not idempotent, retries charge twice</td><td><code>webhooks/stripe.ts:18</code></td><td><span class="sev h">High</span></td></tr>
+          <tr><td>A4</td><td>N+1 loading invoice lines</td><td><code>invoices/list.ts:30</code></td><td><span class="sev m">Medium</span></td></tr>
+          <tr><td>A5</td><td>Orders and billing import each other</td><td><code>orders/index.ts</code></td><td><span class="sev m">Medium</span></td></tr>
+        </table></div>
+
+        <h4>Options</h4>
+        <ul>
+          <li><b>A · Patch in place</b>: fix types and add retries inside orders.</li>
+          <li><b>B · Billing module</b>: <code>billing/</code> owns invoices, a double entry ledger and payments. Talks to orders through events. Stripe behind a <code>PaymentProvider</code> adapter.</li>
+          <li><b>C · Separate microservice</b>: its own deploy and database, with gRPC between services.</li>
+        </ul>
+
+        <h4>Ranking</h4>
+        <div class="scroll"><table class="score">
+          <tr><th>Option</th><th>Functionality</th><th>Scalability</th><th>Fault tolerance</th><th>Security</th><th>Clean and simple</th><th>Effort</th></tr>
+          <tr><td>A · Patch</td><td>6</td><td>4</td><td>5</td><td>6</td><td>7</td><td>S</td></tr>
+          <tr class="pick"><td>B · Module</td><td>9</td><td>8</td><td>9</td><td>9</td><td>8</td><td>M</td></tr>
+          <tr><td>C · Service</td><td>9</td><td>9</td><td>8</td><td>8</td><td>5</td><td>L</td></tr>
+        </table></div>
+
+        <h4>Every aspect of option B</h4>
+        <div class="scroll"><table class="aspects">
+          <tr><td>Data</td><td><code>invoices</code>, <code>invoice_lines</code>, <code>ledger_entries</code>, <code>payments</code>. Money as <code>bigint</code> cents plus <code>currency char(3)</code>. Status as enum.</td></tr>
+          <tr><td>Indexes</td><td><code>(customer_id, created_at desc)</code> on invoices, unique <code>provider_event_id</code> on payments.</td></tr>
+          <tr><td>API</td><td><code>POST /v1/invoices</code>, <code>GET /v1/invoices?cursor=</code>, <code>POST /v1/payments/webhook</code>. Cursor pagination, <code>Idempotency-Key</code> header on writes.</td></tr>
+          <tr><td>Patterns</td><td>Adapter for Stripe, outbox for events, repository for data access, strategy for tax rules.</td></tr>
+          <tr><td>Concurrency</td><td>Ledger writes in one transaction. Row lock on the invoice while paying. Idempotent webhook handler.</td></tr>
+          <tr><td>Fault tolerance</td><td>Stripe calls moved to a queue worker, 5s timeout, exponential retry, circuit breaker, dead letter queue.</td></tr>
+          <tr><td>Security</td><td>Webhook signature check, no card data stored, billing roles separate from admin, audit log on refunds.</td></tr>
+          <tr><td>Observability</td><td>Correlation id per invoice, metrics for payment latency and failure rate, alert on DLQ depth above 0.</td></tr>
+          <tr><td>Typing</td><td><code>Money</code> value type, <code>InvoiceStatus</code> and <code>Currency</code> enums, shared constants in <code>billing.constants.ts</code>.</td></tr>
+        </table></div>
+
+        <h4>Repo structure</h4>
+<pre>src/billing/
+  invoices/       invoice.service.ts   invoice.repository.ts
+  ledger/         ledger.service.ts    money.ts
+  payments/       payment.worker.ts    stripe.adapter.ts
+  events/         billing.outbox.ts
+  billing.constants.ts</pre>
       </div>
+
       <div class="panel" id="ex-review">
-        <table>
-          <tr><td>Functionality</td><td><span class="meter" data-score="8"></span>8</td></tr>
+        <p class="ptitle">Code review: refunds endpoint (PR 214)</p>
+        <p><b>Intent</b>: let support refund part of an order. &nbsp; <b>Verdict</b>: Request changes</p>
+
+        <div class="scroll"><table class="scores">
+          <tr><td>Functionality</td><td><span class="meter" data-score="7"></span>7</td></tr>
+          <tr><td>Scalability</td><td><span class="meter" data-score="8"></span>8</td></tr>
           <tr><td>Error handling</td><td><span class="meter" data-score="4"></span>4</td></tr>
-          <tr><td>Tests</td><td><span class="meter" data-score="5"></span>5</td></tr>
-        </table>
-        <h4>Comments</h4>
-        <p><span class="sev c">C1</span>Users can refund more than they paid.</p>
-<pre>+ const amount = Math.min(req.body.amount, order.refundableCents)</pre>
+          <tr><td>Fault tolerance</td><td><span class="meter" data-score="5"></span>5</td></tr>
+          <tr><td>Clean code</td><td><span class="meter" data-score="7"></span>7</td></tr>
+          <tr><td>Tests</td><td><span class="meter" data-score="3"></span>3</td></tr>
+        </table></div>
+
+        <div class="comment">
+          <h5><span class="sev c">C1 Critical</span> Refund amount is trusted from the client <code>refunds.controller.ts:22</code></h5>
+          <p><b>TL;DR</b>: anyone with a support token can refund more than the customer paid.</p>
+          <p class="why">The body's <code>amount</code> goes straight to Stripe. Nothing checks it against what was paid minus earlier refunds.</p>
+<pre>- const amount = req.body.amount;
++ const amount = Math.min(req.body.amount, order.paidCents - order.refundedCents);
++ if (amount &lt;= 0) throw new NothingToRefund(order.id);</pre>
+        </div>
+
+        <div class="comment">
+          <h5><span class="sev h">H1 High</span> Retry can refund twice <code>refunds.service.ts:48</code></h5>
+          <p><b>TL;DR</b>: if the request times out and support clicks again, the customer is refunded twice.</p>
+          <p class="why">No idempotency key is sent to Stripe and no unique key is stored for the refund.</p>
+<pre>+ await stripe.refunds.create(params, { idempotencyKey: `refund:${order.id}:${requestId}` });</pre>
+        </div>
+
+        <div class="comment">
+          <h5><span class="sev m">M1 Medium</span> Stripe errors become a generic 500 <code>refunds.service.ts:55</code></h5>
+          <p><b>TL;DR</b>: support sees "Something went wrong" and can't tell a declined refund from an outage.</p>
+          <p class="why">Map <code>StripeCardError</code> to 402 with the reason, and only use 502 for provider outages.</p>
+        </div>
+
+        <div class="comment">
+          <h5><span class="sev l">L1 Low</span> Magic string for status <code>refunds.service.ts:61</code></h5>
+          <p><b>TL;DR</b>: use <code>RefundStatus.PENDING</code> instead of <code>"pending"</code>.</p>
+        </div>
       </div>
+
       <div class="panel" id="ex-test">
         <h4>CHK-01 · Permissions · P0</h4>
         <p>A guest opens checkout. They land on login.</p>
@@ -343,103 +475,102 @@ const ICONS = {
 const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* chain of thought: reasoning paths draw node by node, dead ends fade */
+/* chaos to order: a messy tree of thoughts settles into one clear line, once */
 const field = (() => {
   const canvas = document.getElementById("field");
   const ctx = canvas.getContext("2d");
-  const INK = "11,31,58", STEP_MS = 900, HOLD_MS = 6500, FADE_MS = 1800;
-  let w, h, dpr, chains = [];
+  const INK = "11,31,58", GROW = 1700, SETTLE = 2200;
+  let w, h, dpr, main, branches, startAt = 0, done = false;
   const rand = (a, b) => a + Math.random() * (b - a);
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const clamp = t => Math.max(0, Math.min(1, t));
+  const lerp = (a, b, t) => a + (b - a) * t;
 
-  function makeChain(top, bottom, delay) {
-    const cols = Math.max(5, Math.round(w / 170));
-    const xs = Array.from({ length: cols }, (_, i) => (w * (i + 0.5)) / cols + rand(-18, 18));
-    const main = xs.map(x => ({ x, y: rand(top, bottom) }));
-    const branches = [];
-    main.slice(0, -1).forEach((n, i) => {
-      if (Math.random() < 0.55) {
-        const to = { x: xs[i + 1] + rand(-30, 10), y: Math.min(bottom + 30, Math.max(top - 30, n.y + rand(-1, 1) * (bottom - top) * 0.9)) };
-        branches.push({ at: i, from: n, to });
-      }
-    });
-    return { main, branches, start: performance.now() + delay };
-  }
-
-  function rebuild() {
+  function build() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    chains = [makeChain(h * 0.1, h * 0.24, 0), makeChain(h * 0.78, h * 0.92, STEP_MS * 2.5)];
-  }
-
-  function curve(a, b, p) {
-    const mx = (a.x + b.x) / 2;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    if (p >= 1) { ctx.bezierCurveTo(mx, a.y, mx, b.y, b.x, b.y); return; }
-    const steps = 24;
-    for (let i = 1; i <= steps * p; i++) {
-      const t = i / steps, u = 1 - t;
-      const x = u * u * u * a.x + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * b.x;
-      const y = u * u * u * a.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * b.y;
-      ctx.lineTo(x, y);
-    }
-  }
-  const dot = (n, r, alpha, hollow) => {
-    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-    if (hollow) { ctx.strokeStyle = `rgba(${INK},${alpha})`; ctx.lineWidth = 1; ctx.stroke(); }
-    else { ctx.fillStyle = `rgba(${INK},${alpha})`; ctx.fill(); }
-  };
-
-  function drawChain(c, now) {
-    const steps = c.main.length - 1;
-    const total = steps * STEP_MS;
-    const t = now - c.start;
-    if (t < 0) return;
-    if (t > total + HOLD_MS + FADE_MS) { Object.assign(c, makeChain(Math.min(...c.main.map(n => n.y)) > h / 2 ? h * 0.78 : h * 0.1, Math.min(...c.main.map(n => n.y)) > h / 2 ? h * 0.92 : h * 0.24, 600)); return; }
-    const fade = t > total + HOLD_MS ? 1 - (t - total - HOLD_MS) / FADE_MS : 1;
-    const progress = Math.min(steps, t / STEP_MS);
-
-    c.branches.forEach(b => {
-      const p = Math.min(1, Math.max(0, progress - b.at) * 1.3);
-      if (p <= 0) return;
-      const life = Math.max(0, 1 - Math.max(0, progress - b.at - 1.2) / 1.5);
-      ctx.setLineDash([3, 5]);
-      ctx.strokeStyle = `rgba(${INK},${0.22 * life * fade})`; ctx.lineWidth = 1;
-      curve(b.from, b.to, p); ctx.stroke();
-      ctx.setLineDash([]);
-      if (p >= 1) dot(b.to, 3, 0.3 * life * fade, true);
-    });
-
-    for (let i = 0; i < steps; i++) {
-      const p = Math.min(1, Math.max(0, progress - i));
-      if (p <= 0) break;
-      ctx.strokeStyle = `rgba(${INK},${0.5 * fade})`; ctx.lineWidth = 1.4;
-      curve(c.main[i], c.main[i + 1], p); ctx.stroke();
-    }
-    c.main.forEach((n, i) => {
-      if (i > progress) return;
-      const last = i === steps;
-      dot(n, last ? 5 : 3.2, (last ? 0.9 : 0.6) * fade, false);
-      if (last && progress >= steps) {
-        const pulse = ((t - total) % 2400) / 2400;
-        dot(n, 5 + pulse * 14, 0.35 * (1 - pulse) * fade, true);
+    const count = w < 600 ? 6 : 9, lineY = h * 0.86;
+    main = Array.from({ length: count }, (_, i) => ({
+      x0: w * (0.06 + 0.88 * (i / (count - 1))) + rand(-40, 40), y0: rand(h * 0.08, h * 0.92),
+      x1: w * (0.06 + 0.88 * (i / (count - 1))), y1: lineY,
+      c: { dx: rand(-90, 90), dy: rand(-140, 140) },
+    }));
+    branches = [];
+    main.forEach((n, i) => {
+      const kids = 1 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < kids; k++) {
+        let px = n.x0, py = n.y0;
+        const pts = [];
+        const len = 1 + Math.floor(Math.random() * 3), ang = rand(0, Math.PI * 2);
+        for (let j = 0; j < len; j++) {
+          const a = ang + rand(-0.9, 0.9), d = rand(50, 130);
+          px += Math.cos(a) * d; py += Math.sin(a) * d;
+          pts.push({ x: px, y: py, c: { dx: rand(-40, 40), dy: rand(-40, 40) } });
+        }
+        branches.push({ parent: i, pts, delay: rand(0, 0.35) });
       }
     });
   }
 
+  const nodePos = (n, s) => ({ x: lerp(n.x0, n.x1, s), y: lerp(n.y0, n.y1, s) });
+  const dot = (x, y, r, a, hollow) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (hollow) { ctx.strokeStyle = `rgba(${INK},${a})`; ctx.lineWidth = 1; ctx.stroke(); }
+    else { ctx.fillStyle = `rgba(${INK},${a})`; ctx.fill(); }
+  };
+
+  function draw(ms) {
+    const grow = clamp(ms / GROW), settle = ease(clamp((ms - GROW) / SETTLE));
+    ctx.clearRect(0, 0, w, h);
+
+    branches.forEach(b => {
+      const g = clamp((grow - b.delay) / (1 - b.delay));
+      const life = 1 - clamp(settle * 1.6);
+      if (g <= 0 || life <= 0) return;
+      const root = nodePos(main[b.parent], settle);
+      const shown = b.pts.length * g;
+      let prev = root;
+      ctx.strokeStyle = `rgba(${INK},${0.28 * life})`; ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      for (let j = 0; j < b.pts.length && j < shown; j++) {
+        const p = b.pts[j], f = Math.min(1, shown - j);
+        const tx = lerp(root.x, p.x, 1 - settle), ty = lerp(root.y, p.y, 1 - settle);
+        const ex = lerp(prev.x, tx, f), ey = lerp(prev.y, ty, f);
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y);
+        ctx.quadraticCurveTo((prev.x + ex) / 2 + p.c.dx, (prev.y + ey) / 2 + p.c.dy, ex, ey); ctx.stroke();
+        prev = { x: ex, y: ey };
+        if (f >= 1) { ctx.setLineDash([]); dot(ex, ey, 2.4, 0.35 * life, true); ctx.setLineDash([3, 4]); }
+      }
+      ctx.setLineDash([]);
+    });
+
+    const shownMain = (main.length - 1) * grow;
+    for (let i = 0; i < main.length - 1 && i < shownMain; i++) {
+      const a = nodePos(main[i], settle), b = nodePos(main[i + 1], settle);
+      const f = Math.min(1, shownMain - i), bend = 1 - settle;
+      const ex = lerp(a.x, b.x, f), ey = lerp(a.y, b.y, f);
+      ctx.strokeStyle = `rgba(${INK},${0.35 + 0.4 * settle})`; ctx.lineWidth = 1 + 0.6 * settle;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo((a.x + ex) / 2 + main[i].c.dx * bend, (a.y + ey) / 2 + main[i].c.dy * bend, ex, ey);
+      ctx.stroke();
+    }
+    main.forEach((n, i) => {
+      if (i > shownMain) return;
+      const p = nodePos(n, settle), last = i === main.length - 1;
+      dot(p.x, p.y, last ? 3 + 2.5 * settle : 3, 0.45 + 0.45 * settle, false);
+    });
+    return ms >= GROW + SETTLE;
+  }
+
   function loop(now) {
-    ctx.clearRect(0, 0, w, h);
-    chains.forEach(c => drawChain(c, now));
-    requestAnimationFrame(loop);
+    if (!startAt) startAt = now;
+    done = draw(now - startAt);
+    if (!done) requestAnimationFrame(loop);
   }
-  function still() {
-    ctx.clearRect(0, 0, w, h);
-    chains.forEach(c => { c.start = -1e9; drawChain(Object.assign(c, { start: performance.now() - (c.main.length - 1) * STEP_MS - 1 }), performance.now()); });
-  }
-  addEventListener("resize", () => { rebuild(); if (reduceMotion) still(); });
-  return { start() { rebuild(); reduceMotion ? still() : requestAnimationFrame(loop); } };
+  addEventListener("resize", () => { build(); draw(GROW + SETTLE); done = true; });
+  return { start() { build(); if (reduceMotion) { draw(GROW + SETTLE); done = true; } else requestAnimationFrame(loop); } };
 })();
 field.start();
 
