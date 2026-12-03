@@ -1,12 +1,14 @@
 # lucid
 
+**Understand your agent. Readable AI workflows.**
+
 A skill hub for coding agents that hands back **clear, readable artifacts**: a root cause report, a ranked architecture plan, a tech spec, a scored review, a test suite a person can run.
 
 AI native in how it works, human first in what it produces. Every skill ends in a fixed format you can skim in 30 seconds, written in plain words.
 
 ```
   ┃  lucid                                                      ┃
-  ┃  clear context in, clear artifacts out.                     ┃
+  ┃  understand your agent. readable ai workflows.              ┃
 ```
 
 Works with **Claude Code**, **OpenCode**, **Codex**, **Cursor**, **Gemini CLI**, **GitHub Copilot**, **Amp** and any harness that reads `SKILL.md` files.
