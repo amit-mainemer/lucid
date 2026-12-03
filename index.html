@@ -175,6 +175,11 @@ h2 span { color: var(--muted); font-weight: 600; }
 .qs li { margin: 6px 0; }
 .qs span { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--sea); background: var(--mist); border-radius: 999px; padding: 2px 10px; }
 @media (max-width: 760px) { .flowline { flex-direction: column; gap: 2px; } .flowline i { transform: rotate(90deg); text-align: center; line-height: 1.2; font-size: 13px; } .flowline div { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 7px 12px; } .flowline div b { display: inline; } }
+.scoretable td:nth-child(2) { white-space: nowrap; color: var(--muted); }
+.scoretable td:nth-child(2) b { font-size: 17px; color: var(--ink); }
+.scoretable tr.low td:nth-child(2) b { color: #b42318; }
+.scoretable td:first-child { font-weight: 600; white-space: nowrap; }
+.scoretable td:last-child { color: var(--muted); }
 .comment { border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
 .comment h5 { font-size: 16px; margin: 0 0 8px; font-weight: 600; line-height: 1.5; }
 .comment h5 code { font-size: 13px; color: var(--muted); font-weight: 400; }
@@ -376,10 +381,15 @@ WHERE id = $1 AND applied = false;  -- only one run wins</pre>
         <div class="phead"><b>Refunds endpoint · PR 214</b><span class="chip red">Request changes</span></div>
 
         <h4>Scores</h4>
-        <div class="scoregrid">
-          <div><b>7</b>Functionality</div><div><b>8</b>Scalability</div><div class="low"><b>4</b>Error handling</div>
-          <div><b>5</b>Fault tolerance</div><div><b>7</b>Clean code</div><div class="low"><b>3</b>Tests</div>
-        </div>
+        <div class="scroll"><table class="scoretable">
+          <tr><th>Area</th><th>Score</th><th>Note</th></tr>
+          <tr><td>Functionality</td><td><b>7</b>/10</td><td>Works, but trusts the client amount</td></tr>
+          <tr><td>Scalability</td><td><b>8</b>/10</td><td>One query per refund</td></tr>
+          <tr class="low"><td>Error handling</td><td><b>4</b>/10</td><td>Every error becomes a 500</td></tr>
+          <tr><td>Fault tolerance</td><td><b>5</b>/10</td><td>Retries can refund twice</td></tr>
+          <tr><td>Clean code</td><td><b>7</b>/10</td><td>One magic string</td></tr>
+          <tr class="low"><td>Tests</td><td><b>3</b>/10</td><td>No test for partial refunds</td></tr>
+        </table></div>
 
         <h4>Comments</h4>
         <div class="cm"><span class="sev c">C1</span><div><b>Client sets the refund amount</b><p>Support can refund more than was paid.</p><pre>+ amount = min(amount, order.refundable)</pre></div></div>
