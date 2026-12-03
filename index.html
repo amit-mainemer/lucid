@@ -12,7 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <style>
 :root {
-  --bg: #ffffff; --ink: #0a0a0a; --muted: #525252; --faint: #8a8a8a;
+  --bg: #ffffff; --ink: #0b1f3a; --muted: #4a5568; --faint: #8090a6; --deep: #0a1a33; --sea: #1e4f8a; --mist: #eef2f8;
   --line: #e8e8e8; --sunken: #f6f6f6;
   --mono: "JetBrains Mono", ui-monospace, monospace; --sans: Inter, system-ui, sans-serif;
 }
@@ -36,7 +36,9 @@ nav .links a:hover { color: var(--ink); }
 /* hero */
 .hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden; }
 #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
-.wordmark { position: absolute; left: 0; right: 0; top: 24vh; text-align: center; font: 900 clamp(96px, 19vw, 230px)/1 var(--sans); letter-spacing: -.065em; color: var(--ink); margin: 0; will-change: transform; user-select: none; }
+.wordmark { position: absolute; left: 50%; top: 20vh; width: min(720px, 90vw); transform: translateX(-50%); will-change: transform; }
+.wordmark svg { display: block; width: 100%; height: auto; }
+.wordmark text { font: 900 230px var(--sans); letter-spacing: -15px; }
 .hero-copy { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; padding: 0 20px; will-change: transform; }
 .tagline { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin: 0; }
 .tagline span { display: block; font-weight: 500; color: var(--muted); }
@@ -44,7 +46,7 @@ nav .links a:hover { color: var(--ink); }
 .cmd code { overflow-x: auto; white-space: nowrap; }
 .cmd code::before { content: "$ "; color: var(--faint); }
 .copy { border: 0; background: var(--ink); color: #fff; font: 500 13px var(--sans); border-radius: 999px; padding: 8px 16px; cursor: pointer; flex: none; }
-.copy:hover { background: #333; }
+.copy:hover { background: var(--sea); }
 .copy.ghost { background: var(--sunken); color: var(--ink); }
 
 /* sections */
@@ -107,15 +109,16 @@ h2 span { color: var(--muted); font-weight: 600; }
 .step b { display: block; font-size: 19px; letter-spacing: -.02em; margin-bottom: 2px; }
 .step p { margin: 0; color: var(--muted); font-size: 16px; }
 
-.install-box { background: var(--ink); color: #fff; border-radius: 14px; overflow: hidden; }
-.install-box .tabs { border-bottom: 1px solid #262626; }
-.install-box .tabs button { color: #8a8a8a; border-right-color: #262626; }
+.install-box { background: var(--deep); color: #fff; border-radius: 14px; overflow: hidden; }
+.install-box .tabs { border-bottom: 1px solid #1f3352; }
+.install-box .tabs button { color: #b8c4d6; border-right-color: #1f3352; }
 .install-box .tabs button[aria-selected="true"] { background: #fff; color: var(--ink); }
-.install-box .panel { padding: 26px 26px 22px; }
-.install-box pre { margin: 0; font-size: 14px; white-space: pre-wrap; word-break: break-all; }
-.install-box pre::before { content: "$ "; color: #6b6b6b; }
-.install-box .row { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
-.install-box .note { color: #b5b5b5; font-size: 14px; margin-top: 14px; }
+.install-box .panel { padding: 28px 26px 24px; }
+.install-box pre { margin: 0; font-size: 16px; font-weight: 500; color: #ffffff; line-height: 1.5; white-space: nowrap; overflow-x: auto; flex: 1; min-width: 0; padding: 4px 0 8px; background: none; border-radius: 0; }
+.install-box pre::before { content: "$ "; color: #7fa6d9; }
+.install-box .row { display: flex; gap: 16px; align-items: center; justify-content: space-between; background: rgba(255,255,255,.06); border: 1px solid #1f3352; border-radius: 10px; padding: 12px 12px 12px 18px; }
+.install-box .note { color: #c8d3e3; font-size: 15px; margin-top: 16px; }
+.install-box .note code { color: #fff; }
 .install-box .copy { background: #fff; color: var(--ink); }
 
 footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 30px; padding-bottom: 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
@@ -175,7 +178,24 @@ dialog header div { display: flex; gap: 8px; }
 
 <header class="hero">
   <canvas id="field" aria-hidden="true"></canvas>
-  <div class="wordmark" id="wordmark">lucid</div>
+  <div class="wordmark" id="wordmark">
+    <svg viewBox="0 0 720 260" role="img" aria-label="lucid">
+      <defs>
+        <clipPath id="letters"><text x="360" y="210" text-anchor="middle">lucid</text></clipPath>
+        <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b5c99"/><stop offset="1" stop-color="#0a1a33"/>
+        </linearGradient>
+      </defs>
+      <text x="360" y="210" text-anchor="middle" fill="#eef2f8">lucid</text>
+      <g clip-path="url(#letters)">
+        <g id="tide">
+          <path id="swell-back" fill="#7fa6d9" opacity=".45"/>
+          <path id="swell-front" fill="url(#deep)"/>
+        </g>
+      </g>
+      <text x="360" y="210" text-anchor="middle" fill="none" stroke="#0b1f3a" stroke-opacity=".18" stroke-width="1.5">lucid</text>
+    </svg>
+  </div>
   <div class="hero-copy" id="hero-copy">
     <h1 class="tagline">Understand your agent.<span>Readable AI workflows.</span></h1>
     <div class="cmd">
@@ -376,7 +396,7 @@ const field = (() => {
         const y = ribbonY(x, i, t);
         x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = `rgba(10,10,10,${0.42 - k * 0.32})`;
+      ctx.strokeStyle = `rgba(11,31,58,${0.38 - k * 0.28})`;
       ctx.lineWidth = i === 0 || i === LINES - 1 ? 1.2 : 0.8;
       ctx.stroke();
     }
@@ -388,6 +408,29 @@ const field = (() => {
   return { start() { resize(); requestAnimationFrame(loop); } };
 })();
 field.start();
+/* liquid wordmark: slow swell and a breathing tide */
+(() => {
+  const W = 720, H = 260, back = document.getElementById("swell-back"), front = document.getElementById("swell-front"), tide = document.getElementById("tide");
+  const swell = (amp, len, y, phase) => {
+    let d = `M0 ${H + 40} L0 ${y}`;
+    for (let x = 0; x <= W + len; x += 6) d += ` L${x} ${(y + Math.sin((x / len) * Math.PI * 2 + phase) * amp).toFixed(1)}`;
+    return d + ` L${W + len} ${H + 40} Z`;
+  };
+  back.setAttribute("d", swell(9, 360, 92, 1.4));
+  front.setAttribute("d", swell(7, 300, 100, 0));
+  if (reduceMotion) { tide.setAttribute("transform", "translate(0 20)"); return; }
+  const start = performance.now();
+  function frame(now) {
+    const t = (now - start) / 1000;
+    const level = 22 + Math.sin(t * (Math.PI * 2 / 12)) * 22;
+    back.setAttribute("transform", `translate(${-((t * 14) % 360)} 0)`);
+    front.setAttribute("transform", `translate(${-((t * 22) % 300)} 0)`);
+    tide.setAttribute("transform", `translate(0 ${level.toFixed(2)})`);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
 
 /* parallax + nav */
 const nav = document.getElementById("nav");
@@ -400,7 +443,7 @@ function onScroll() {
   nav.classList.toggle("solid", y > 40);
   if (!reduceMotion && y < innerHeight * 1.2) {
     canvasEl.style.transform = `translateY(${y * 0.35}px)`;
-    wordmark.style.transform = `translateY(${y * 0.2}px)`;
+    wordmark.style.transform = `translate(-50%, ${y * 0.2}px)`;
     heroCopy.style.transform = `translateY(${y * -0.12}px)`;
     heroCopy.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.6));
   }
