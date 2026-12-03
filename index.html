@@ -104,6 +104,66 @@ h2 span { color: var(--muted); font-weight: 600; }
 .panel table.score tr.pick td { background: var(--mist); font-weight: 700; }
 .panel table.aspects td:first-child { font-weight: 600; white-space: nowrap; width: 140px; vertical-align: top; }
 .panel table.scores td:first-child { width: 160px; }
+.panel { min-width: 0; }
+.panel pre { max-width: 100%; }
+.split > div, .tiles > div, .aspects > div { min-width: 0; }
+.panel ul.checks, .panel ul.findings, .panel ul.cases { padding-left: 0; }
+.cm > div { min-width: 0; flex: 1; }
+@media (max-width: 760px) { .panel pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+.phead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.phead b { font-size: 19px; letter-spacing: -.02em; }
+.chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--mist); color: var(--ink); white-space: nowrap; }
+.chip.red { background: #fde8e6; color: #b42318; }
+.callout { background: var(--mist); border-radius: 10px; padding: 14px 16px; font-size: 16px; }
+.tiles, .aspects { display: grid; gap: 10px; }
+.tiles { grid-template-columns: repeat(3, 1fr); }
+.aspects { grid-template-columns: repeat(4, 1fr); }
+.tiles div, .aspects div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45; }
+.tiles span, .aspects span { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+.aspects code { font-size: 12.5px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.split pre { margin: 0; height: calc(100% - 22px); }
+.cap { display: block; font: 12px var(--code); color: var(--muted); margin-bottom: 6px; }
+.checks { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.checks li { margin: 0; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.checks li::before { content: "✓ "; color: var(--sea); font-weight: 700; }
+.findings { list-style: none; padding: 0; margin: 0; }
+.findings li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.findings li:last-child { border-bottom: 0; }
+.findings .sev, .cm .sev { min-width: 70px; text-align: center; }
+.scoregrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.scoregrid div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+.scoregrid b { font-size: 24px; color: var(--ink); min-width: 18px; }
+.scoregrid .low b { color: #b42318; }
+.cm { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cm:last-child { border-bottom: 0; }
+.cm .sev { min-width: 36px; margin: 2px 0 0; }
+.cm b { font-size: 15.5px; }
+.cm p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.cm pre { margin-top: 8px; }
+@media (max-width: 760px) {
+  .tiles, .split { grid-template-columns: 1fr; }
+  .aspects, .scoregrid { grid-template-columns: 1fr 1fr; }
+}
+.cases { list-style: none; padding: 0; margin: 0; }
+.cases li { display: grid; grid-template-columns: 72px 1fr auto 36px; gap: 12px; align-items: center; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.cases li:last-child { border-bottom: 0; }
+.cases code { font-size: 13px; color: var(--sea); font-weight: 500; }
+.cases em { font-style: normal; font-size: 12px; color: var(--muted); background: var(--sunken); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.cases i { font-style: normal; font-size: 12px; font-weight: 600; text-align: center; color: var(--muted); }
+.cases i.p0 { color: #b42318; }
+.case { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.case-h { display: flex; gap: 12px; align-items: center; padding: 12px 16px; background: var(--mist); }
+.case-h code { color: var(--sea); font-size: 13px; }
+.case-b { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 16px; font-size: 15px; }
+.case-b span { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.case-b ol { margin: 0; padding-left: 18px; }
+.checks.tight { margin: 0; flex-direction: column; align-items: flex-start; gap: 6px; }
+@media (max-width: 760px) {
+  .cases li { grid-template-columns: 64px 1fr 32px; }
+  .cases em { display: none; }
+  .case-b { grid-template-columns: 1fr; }
+}
 .comment { border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
 .comment h5 { font-size: 16px; margin: 0 0 8px; font-weight: 600; line-height: 1.5; }
 .comment h5 code { font-size: 13px; color: var(--muted); font-weight: 400; }
@@ -242,146 +302,114 @@ dialog header div { display: flex; gap: 8px; }
         </div>
       </div>
       <div class="panel on" id="ex-debug">
-        <p class="ptitle">Incident: user credit balances go wrong under load</p>
+        <div class="phead"><b>Credit balances wrong under load</b><span class="chip red">Root cause found</span></div>
 
         <h4>Root cause</h4>
-        <p>A lost update race in <code>CreditService.spend</code> (<code>src/credits/credit.service.ts:41</code>). It reads <code>users.credits</code>, subtracts in app code, then writes the result back. When two requests for the same user overlap, both read the same balance and the second write overwrites the first.</p>
+        <p class="callout">Lost update race in <code>CreditService.spend</code>. Two requests read the same balance, and the second write wipes out the first.</p>
 
         <h4>Conclusion</h4>
-        <ul>
-          <li><b>Problem</b>: users can spend credits they don't have, and some purchases never deduct.</li>
-          <li><b>Impact</b>: 312 users, about $4,100 in unbilled usage since the 3.8 release on Nov 28.</li>
-          <li><b>Why it shows up</b>: 3.8 added parallel "export" jobs. Each job calls <code>spend()</code> at the same moment, so overlapping read and write is now common.</li>
-        </ul>
+        <div class="tiles">
+          <div><span>Problem</span>Purchases don't deduct credits</div>
+          <div><span>Impact</span>312 users, $4,100 since Nov 28</div>
+          <div><span>Why now</span>v3.8 runs export jobs in parallel</div>
+        </div>
 
-        <h4>Evidence 1 · the code reads, then writes</h4>
-<pre><span class="ln">39</span> async spend(userId: string, amount: number) {
-<span class="ln">40</span>   const user = await this.users.findById(userId);
-<span class="ln mark">41</span>   const next = user.credits - amount;  // in memory
-<span class="ln">42</span>   if (next &lt; 0) throw new InsufficientCredits();
-<span class="ln mark">43</span>   await this.users.update(userId, { credits: next }); // overwrite
-<span class="ln">44</span> }</pre>
-
-        <h4>Evidence 2 · the logs show two reads before two writes</h4>
-<pre>12:04:51.102  req=a91  user=u_77  read  credits=100
-12:04:51.104  req=b33  user=u_77  read  credits=100
-12:04:51.139  req=a91  user=u_77  write credits=60   (spent 40)
-12:04:51.141  req=b33  user=u_77  write credits=70   (spent 30)
-<span class="hl">expected 30, stored 70: 40 credits lost</span></pre>
-
-        <h4>Evidence 3 · no lock, no version</h4>
-<pre>\d users
- credits  integer  not null
- -- no version column, no row lock, no CHECK (credits &gt;= 0)</pre>
-
-        <p class="ruled">Ruled out: cache staleness (Redis is not used on this path), and a double click (request ids differ and come from two job workers).</p>
+        <h4>Evidence</h4>
+        <div class="split">
+          <div><span class="cap">credit.service.ts</span>
+<pre><span class="ln">40</span>const u = await users.find(id);
+<span class="ln mark">41</span>const next = u.credits - amount;
+<span class="ln mark">43</span>await users.update(id, { credits: next });</pre></div>
+          <div><span class="cap">app.log</span>
+<pre>.102  req=a91  read   100
+.104  req=b33  read   100
+.139  req=a91  write  60
+.141  req=b33  write  70  <span class="hl">✗ 40 lost</span></pre></div>
+        </div>
 
         <h4>Suggested solution</h4>
-        <ol>
-          <li><b>Code</b>: make the update atomic in one statement.
 <pre>UPDATE users SET credits = credits - $1
-WHERE id = $2 AND credits &gt;= $1
-RETURNING credits;   -- 0 rows means insufficient credits</pre></li>
-          <li><b>Database</b>: add <code>CHECK (credits &gt;= 0)</code> as a safety net.</li>
-          <li><b>Data</b>: rebuild balances for the 312 users from <code>credit_ledger</code>.</li>
-          <li><b>Prevent</b>: a test that fires 50 parallel <code>spend()</code> calls and asserts the final balance.</li>
-        </ol>
+WHERE id = $2 AND credits &gt;= $1;</pre>
+        <ul class="checks"><li>Add <code>CHECK (credits &gt;= 0)</code></li><li>Rebuild 312 balances from the ledger</li><li>Test 50 parallel spends</li></ul>
       </div>
 
       <div class="panel" id="ex-arch">
-        <p class="ptitle">Architecture: a new billing service</p>
+        <div class="phead"><b>New billing service</b><span class="chip">Pick: option B</span></div>
 
         <h4>Summary</h4>
-        <p>Billing lives inside the orders module today: prices are floats, Stripe calls run inside the request, and a failed webhook means a lost payment. Three options compared below. Recommendation: <b>option B</b>, a separate billing module with a ledger, an outbox and a Stripe adapter.</p>
+        <p class="callout">Billing hides inside orders: money is a float, Stripe runs in the request, webhooks can charge twice. Move it to its own module.</p>
 
-        <h4>Findings in the current code</h4>
-        <div class="scroll"><table>
-          <tr><th>#</th><th>Problem</th><th>Where</th><th>Severity</th></tr>
-          <tr><td>A1</td><td>Money stored as <code>float</code></td><td><code>orders.total</code></td><td><span class="sev c">Critical</span></td></tr>
-          <tr><td>A2</td><td>Stripe called inside the HTTP request, no timeout</td><td><code>orders/checkout.ts:72</code></td><td><span class="sev h">High</span></td></tr>
-          <tr><td>A3</td><td>Webhooks not idempotent, retries charge twice</td><td><code>webhooks/stripe.ts:18</code></td><td><span class="sev h">High</span></td></tr>
-          <tr><td>A4</td><td>N+1 loading invoice lines</td><td><code>invoices/list.ts:30</code></td><td><span class="sev m">Medium</span></td></tr>
-          <tr><td>A5</td><td>Orders and billing import each other</td><td><code>orders/index.ts</code></td><td><span class="sev m">Medium</span></td></tr>
-        </table></div>
-
-        <h4>Options</h4>
-        <ul>
-          <li><b>A · Patch in place</b>: fix types and add retries inside orders.</li>
-          <li><b>B · Billing module</b>: <code>billing/</code> owns invoices, a double entry ledger and payments. Talks to orders through events. Stripe behind a <code>PaymentProvider</code> adapter.</li>
-          <li><b>C · Separate microservice</b>: its own deploy and database, with gRPC between services.</li>
+        <h4>Findings</h4>
+        <ul class="findings">
+          <li><span class="sev c">Critical</span>Money stored as <code>float</code></li>
+          <li><span class="sev h">High</span>Stripe call in the request, no timeout</li>
+          <li><span class="sev h">High</span>Webhook retries charge twice</li>
+          <li><span class="sev m">Medium</span>N+1 query on invoice lines</li>
         </ul>
 
         <h4>Ranking</h4>
         <div class="scroll"><table class="score">
-          <tr><th>Option</th><th>Functionality</th><th>Scalability</th><th>Fault tolerance</th><th>Security</th><th>Clean and simple</th><th>Effort</th></tr>
-          <tr><td>A · Patch</td><td>6</td><td>4</td><td>5</td><td>6</td><td>7</td><td>S</td></tr>
-          <tr class="pick"><td>B · Module</td><td>9</td><td>8</td><td>9</td><td>9</td><td>8</td><td>M</td></tr>
-          <tr><td>C · Service</td><td>9</td><td>9</td><td>8</td><td>8</td><td>5</td><td>L</td></tr>
+          <tr><th>Option</th><th>Works</th><th>Scales</th><th>Recovers</th><th>Secure</th><th>Simple</th><th>Effort</th></tr>
+          <tr><td>A · Patch orders</td><td>6</td><td>4</td><td>5</td><td>6</td><td>7</td><td>S</td></tr>
+          <tr class="pick"><td>B · Billing module</td><td>9</td><td>8</td><td>9</td><td>9</td><td>8</td><td>M</td></tr>
+          <tr><td>C · Microservice</td><td>9</td><td>9</td><td>8</td><td>8</td><td>5</td><td>L</td></tr>
         </table></div>
 
-        <h4>Every aspect of option B</h4>
-        <div class="scroll"><table class="aspects">
-          <tr><td>Data</td><td><code>invoices</code>, <code>invoice_lines</code>, <code>ledger_entries</code>, <code>payments</code>. Money as <code>bigint</code> cents plus <code>currency char(3)</code>. Status as enum.</td></tr>
-          <tr><td>Indexes</td><td><code>(customer_id, created_at desc)</code> on invoices, unique <code>provider_event_id</code> on payments.</td></tr>
-          <tr><td>API</td><td><code>POST /v1/invoices</code>, <code>GET /v1/invoices?cursor=</code>, <code>POST /v1/payments/webhook</code>. Cursor pagination, <code>Idempotency-Key</code> header on writes.</td></tr>
-          <tr><td>Patterns</td><td>Adapter for Stripe, outbox for events, repository for data access, strategy for tax rules.</td></tr>
-          <tr><td>Concurrency</td><td>Ledger writes in one transaction. Row lock on the invoice while paying. Idempotent webhook handler.</td></tr>
-          <tr><td>Fault tolerance</td><td>Stripe calls moved to a queue worker, 5s timeout, exponential retry, circuit breaker, dead letter queue.</td></tr>
-          <tr><td>Security</td><td>Webhook signature check, no card data stored, billing roles separate from admin, audit log on refunds.</td></tr>
-          <tr><td>Observability</td><td>Correlation id per invoice, metrics for payment latency and failure rate, alert on DLQ depth above 0.</td></tr>
-          <tr><td>Typing</td><td><code>Money</code> value type, <code>InvoiceStatus</code> and <code>Currency</code> enums, shared constants in <code>billing.constants.ts</code>.</td></tr>
-        </table></div>
-
-        <h4>Repo structure</h4>
-<pre>src/billing/
-  invoices/       invoice.service.ts   invoice.repository.ts
-  ledger/         ledger.service.ts    money.ts
-  payments/       payment.worker.ts    stripe.adapter.ts
-  events/         billing.outbox.ts
-  billing.constants.ts</pre>
+        <h4>Option B in detail</h4>
+        <div class="aspects">
+          <div><span>Data</span>Money in <code>bigint</code> cents</div>
+          <div><span>Indexes</span><code>(customer_id, created_at)</code></div>
+          <div><span>API</span>Idempotency key on writes</div>
+          <div><span>Patterns</span>Adapter, outbox, repository</div>
+          <div><span>Concurrency</span>Ledger writes in one transaction</div>
+          <div><span>Faults</span>Queue, retries, circuit breaker</div>
+          <div><span>Security</span>Signed webhooks, no card data</div>
+          <div><span>Observability</span>Payment latency and failure alerts</div>
+        </div>
       </div>
 
       <div class="panel" id="ex-review">
-        <p class="ptitle">Code review: refunds endpoint (PR 214)</p>
-        <p><b>Intent</b>: let support refund part of an order. &nbsp; <b>Verdict</b>: Request changes</p>
+        <div class="phead"><b>Refunds endpoint · PR 214</b><span class="chip red">Request changes</span></div>
 
-        <div class="scroll"><table class="scores">
-          <tr><td>Functionality</td><td><span class="meter" data-score="7"></span>7</td></tr>
-          <tr><td>Scalability</td><td><span class="meter" data-score="8"></span>8</td></tr>
-          <tr><td>Error handling</td><td><span class="meter" data-score="4"></span>4</td></tr>
-          <tr><td>Fault tolerance</td><td><span class="meter" data-score="5"></span>5</td></tr>
-          <tr><td>Clean code</td><td><span class="meter" data-score="7"></span>7</td></tr>
-          <tr><td>Tests</td><td><span class="meter" data-score="3"></span>3</td></tr>
-        </table></div>
-
-        <div class="comment">
-          <h5><span class="sev c">C1 Critical</span> Refund amount is trusted from the client <code>refunds.controller.ts:22</code></h5>
-          <p><b>TL;DR</b>: support can refund more than the customer paid.</p>
-<pre>+ const amount = Math.min(req.body.amount, order.refundableCents);</pre>
+        <h4>Scores</h4>
+        <div class="scoregrid">
+          <div><b>7</b>Functionality</div><div><b>8</b>Scalability</div><div class="low"><b>4</b>Error handling</div>
+          <div><b>5</b>Fault tolerance</div><div><b>7</b>Clean code</div><div class="low"><b>3</b>Tests</div>
         </div>
 
-        <div class="comment">
-          <h5><span class="sev h">H1 High</span> Retry can refund twice <code>refunds.service.ts:48</code></h5>
-          <p><b>TL;DR</b>: a second click refunds twice.</p>
-<pre>+ { idempotencyKey: `refund:${order.id}` }</pre>
-        </div>
-
-        <div class="comment">
-          <h5><span class="sev m">M1 Medium</span> Stripe errors become a generic 500 <code>refunds.service.ts:55</code></h5>
-          <p><b>TL;DR</b>: every Stripe error looks the same to support. Return the real reason.</p>
-        </div>
-
-        <div class="comment">
-          <h5><span class="sev l">L1 Low</span> Magic string for status <code>refunds.service.ts:61</code></h5>
-          <p><b>TL;DR</b>: use <code>RefundStatus.PENDING</code>, not <code>"pending"</code>.</p>
-        </div>
+        <h4>Comments</h4>
+        <div class="cm"><span class="sev c">C1</span><div><b>Client sets the refund amount</b><p>Support can refund more than was paid.</p><pre>+ amount = min(amount, order.refundable)</pre></div></div>
+        <div class="cm"><span class="sev h">H1</span><div><b>Double click refunds twice</b><p>Send an idempotency key to Stripe.</p></div></div>
+        <div class="cm"><span class="sev m">M1</span><div><b>All errors return 500</b><p>Show support the real reason.</p></div></div>
+        <div class="cm"><span class="sev l">L1</span><div><b>Magic string</b><p>Use <code>RefundStatus.PENDING</code>.</p></div></div>
       </div>
 
       <div class="panel" id="ex-test">
-        <h4>CHK-01 · Permissions · P0</h4>
-        <p>A guest opens checkout. They land on login.</p>
-        <h4>CHK-07 · Concurrency · P0</h4>
-        <p>Two tabs pay one cart. One order, one charge.</p>
+        <div class="phead"><b>Product recommendations · test suite</b><span class="chip">REC · 8 cases</span></div>
+
+        <h4>Scope</h4>
+        <p class="callout">"You might also like" on product pages. Roles: guest, shopper, admin. Out of scope: the model itself.</p>
+
+        <h4>Cases</h4>
+        <ul class="cases">
+          <li><code>REC-01</code><span>Guest sees popular items, not personal ones</span><em>Permissions</em><i class="p0">P0</i></li>
+          <li><code>REC-02</code><span>Shopper sees items based on their history</span><em>Happy flow</em><i class="p0">P0</i></li>
+          <li><code>REC-03</code><span>Out of stock items never show</span><em>Edge case</em><i class="p0">P0</i></li>
+          <li><code>REC-04</code><span>New shopper with no history gets popular items</span><em>Edge case</em><i>P1</i></li>
+          <li><code>REC-05</code><span>Page still loads if the service is down</span><em>Network</em><i class="p0">P0</i></li>
+          <li><code>REC-06</code><span>1,000 shoppers at once, under 300 ms</span><em>Scale</em><i>P1</i></li>
+          <li><code>REC-07</code><span>API rejects another user's id</span><em>Security</em><i class="p0">P0</i></li>
+          <li><code>REC-08</code><span>Product names with emoji and Hebrew render</span><em>Input</em><i>P2</i></li>
+        </ul>
+
+        <h4>Example case</h4>
+        <div class="case">
+          <div class="case-h"><code>REC-05</code><b>Page still loads if the service is down</b></div>
+          <div class="case-b">
+            <div><span>Steps</span><ol><li>Stop the recommendation service</li><li>Open any product page</li></ol></div>
+            <div><span>Expected</span><ul class="checks tight"><li>Page loads under 2 s</li><li>Section is hidden</li><li>Error is logged once</li></ul></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
