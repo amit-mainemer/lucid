@@ -306,35 +306,35 @@ dialog header div { display: flex; gap: 8px; }
         </div>
       </div>
       <div class="panel on" id="ex-debug">
-        <div class="phead"><b>Credit balances wrong under load</b><span class="chip red">Root cause found</span></div>
+        <div class="phead"><b>Some users got their top up twice</b><span class="chip red">Root cause found</span></div>
 
         <h4>Root cause</h4>
-        <p class="callout">Lost update race in <code>CreditService.spend</code>. Two requests read the same balance, and the second write wipes out the first.</p>
+        <p class="callout">A race condition in the top up logic. The same top up ran twice at the same moment, both runs saw "not added yet", and both added the money to the user's balance.</p>
 
         <h4>Conclusion</h4>
         <div class="tiles">
-          <div><span>Problem</span>Purchases don't deduct credits</div>
-          <div><span>Impact</span>312 users, $4,100 since Nov 28</div>
-          <div><span>Why now</span>v3.8 runs export jobs in parallel</div>
+          <div><span>What happened</span><code>applyTopUp</code> checks a flag, then saves. Nothing locks the row, so two runs pass the check together.</div>
+          <div><span>Impact</span>214 users got double balance. $9,300 in total since Dec 1.</div>
+          <div><span>Why now</span>The payment provider now retries after 3 s. Our handler takes 4 s, so the retry overlaps.</div>
         </div>
 
         <h4>Evidence</h4>
         <div class="split">
-          <div><span class="cap">credit.service.ts</span>
-<pre><span class="ln">40</span>const u = await users.find(id);
-<span class="ln mark">41</span>const next = u.credits - amount;
-<span class="ln mark">43</span>await users.update(id, { credits: next });</pre></div>
-          <div><span class="cap">app.log</span>
-<pre>.102  req=a91  read   100
-.104  req=b33  read   100
-.139  req=a91  write  60
-.141  req=b33  write  70  <span class="hl">✗ 40 lost</span></pre></div>
+          <div><span class="cap">balance.service.ts</span>
+<pre><span class="ln mark">41</span>if (topUp.applied) return;
+<span class="ln">42</span>user.balance += topUp.amount;
+<span class="ln mark">43</span>await save(user, topUp);</pre></div>
+          <div><span class="cap">app.log · top up t_88</span>
+<pre>.201  run 1  applied? no
+.204  run 2  applied? no
+.950  run 1  balance 50 → 100
+.953  run 2  balance 100 → 150  <span class="hl">✗ twice</span></pre></div>
         </div>
 
         <h4>Suggested solution</h4>
-<pre>UPDATE users SET credits = credits - $1
-WHERE id = $2 AND credits &gt;= $1;</pre>
-        <ul class="checks"><li>Add <code>CHECK (credits &gt;= 0)</code></li><li>Rebuild 312 balances from the ledger</li><li>Test 50 parallel spends</li></ul>
+<pre>UPDATE top_ups SET applied = true
+WHERE id = $1 AND applied = false;  -- only one run wins</pre>
+        <ul class="checks"><li>Unique key on the provider event id</li><li>Reverse the 214 double top ups</li><li>Test two webhooks at once</li></ul>
       </div>
 
       <div class="panel" id="ex-arch">
