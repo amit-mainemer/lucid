@@ -14,19 +14,19 @@
 :root {
   --bg: #ffffff; --ink: #0b1f3a; --muted: #4a5568; --faint: #8090a6; --deep: #0a1a33; --sea: #1e4f8a; --mist: #eef2f8;
   --line: #e8e8e8; --sunken: #f6f6f6;
-  --mono: "JetBrains Mono", ui-monospace, monospace; --sans: Inter, system-ui, sans-serif;
+  --code: "JetBrains Mono", ui-monospace, monospace; --mono: var(--sans); --sans: Inter, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
-code, pre { font-family: var(--mono); }
+code, pre { font-family: var(--code); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
 nav { position: fixed; inset: 0 0 auto; z-index: 20; transition: background .3s, box-shadow .3s; }
 nav.solid { background: rgba(255,255,255,.9); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
 nav .wrap { display: flex; align-items: center; height: 60px; gap: 24px; }
-.logo { font: 600 16px var(--mono); display: flex; align-items: center; gap: 10px; }
+.logo { font: 700 17px var(--sans); letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
 .logo i { display: flex; flex-direction: column; gap: 2px; }
 .logo i b { display: block; height: 1.5px; background: var(--ink); }
 .logo i b:nth-child(1) { width: 14px; } .logo i b:nth-child(2) { width: 10px; } .logo i b:nth-child(3) { width: 14px; }
@@ -36,11 +36,11 @@ nav .links a:hover { color: var(--ink); }
 /* hero */
 .hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden; }
 #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
-.wordmark { position: absolute; left: 0; right: 0; top: 22vh; text-align: center; font: 900 clamp(96px, 19vw, 230px)/1 var(--sans); letter-spacing: -.065em; color: var(--ink); user-select: none; will-change: transform; }
-.hero-copy { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; padding: 0 20px; will-change: transform; }
+.hero-copy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; will-change: transform, opacity; }
+.wordmark { font: 900 clamp(88px, 16vw, 196px)/.9 var(--sans); letter-spacing: -.065em; color: var(--ink); user-select: none; margin: 0 0 14px; }
 .tagline { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin: 0; }
 .tagline span { display: block; font-weight: 500; color: var(--muted); }
-.cmd { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; background: var(--bg); border: 1px solid var(--ink); border-radius: 999px; padding: 6px 6px 6px 20px; max-width: 100%; font: 14px var(--mono); }
+.cmd { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; background: var(--bg); border: 1px solid var(--ink); border-radius: 999px; padding: 6px 6px 6px 20px; max-width: 100%; font: 14px var(--code); }
 .cmd code { overflow-x: auto; white-space: nowrap; }
 .cmd code::before { content: "$ "; color: var(--faint); }
 .copy { border: 0; background: var(--ink); color: #fff; font: 500 13px var(--sans); border-radius: 999px; padding: 8px 16px; cursor: pointer; flex: none; }
@@ -70,7 +70,7 @@ h2 span { color: var(--muted); font-weight: 600; }
 .card:hover p, .card:hover .mode { color: #a3a3a3; }
 .card .ic { width: 28px; height: 28px; margin-bottom: 40px; display: block; }
 .card .ic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.card .name { font: 600 16px var(--mono); display: block; margin-bottom: 6px; }
+.card .name { font: 600 18px var(--sans); letter-spacing: -.01em; display: block; margin-bottom: 6px; }
 .card p { margin: 0; color: var(--muted); font-size: 16px; transition: color .25s; }
 .card .mode { position: absolute; top: 30px; right: 28px; font: 11px var(--mono); color: var(--faint); transition: color .25s; }
 .card .arrow { position: absolute; right: 28px; bottom: 30px; opacity: 0; transform: translateX(-6px); transition: .25s; }
@@ -79,7 +79,7 @@ h2 span { color: var(--muted); font-weight: 600; }
 .window { border: 1px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--bg); }
 .window .bar { display: flex; align-items: center; border-bottom: 1px solid var(--ink); overflow-x: auto; }
 .tabs { display: flex; overflow-x: auto; }
-.tabs button { border: 0; border-right: 1px solid var(--line); background: none; font: 500 13px var(--mono); color: var(--muted); padding: 14px 18px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.tabs button { border: 0; border-right: 1px solid var(--line); background: none; font: 500 14px var(--sans); color: var(--muted); padding: 14px 18px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
 .tabs button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
 .panel { display: none; padding: 32px 36px; font-size: 16px; line-height: 1.6; animation: fade .4s ease; }
@@ -126,7 +126,7 @@ dialog[open] { animation: pop .3s cubic-bezier(.2,.8,.2,1); }
 @keyframes pop { from { opacity: 0; transform: translateY(14px); } }
 dialog::backdrop { background: rgba(255,255,255,.75); backdrop-filter: blur(6px); }
 dialog header { position: sticky; top: 0; z-index: 1; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 22px; border-bottom: 1px solid var(--ink); }
-dialog header .name { font: 600 16px var(--mono); display: inline-flex; align-items: center; gap: 10px; }
+dialog header .name { font: 600 17px var(--sans); display: inline-flex; align-items: center; gap: 10px; }
 dialog header .name svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 dialog header div { display: flex; gap: 8px; }
 .md { padding: 6px 30px 34px; font-size: 16px; line-height: 1.7; }
@@ -152,7 +152,6 @@ dialog header div { display: flex; gap: 8px; }
   .panel { padding: 22px 20px; }
   .md { padding: 4px 18px 26px; }
   .cmd { font-size: 12px; padding-left: 14px; }
-  .hero-copy { bottom: 7vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -176,8 +175,8 @@ dialog header div { display: flex; gap: 8px; }
 
 <header class="hero">
   <canvas id="field" aria-hidden="true"></canvas>
-  <div class="wordmark" id="wordmark">lucid</div>
   <div class="hero-copy" id="hero-copy">
+    <div class="wordmark">lucid</div>
     <h1 class="tagline">Understand your agent.<span>Readable AI workflows.</span></h1>
     <div class="cmd">
       <code id="hero-cmd">curl -fsSL https://amit-mainemer.github.io/lucid/install.sh | bash</code>
@@ -344,49 +343,103 @@ const ICONS = {
 const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* fluid ribbon: thin lines that twist like silk */
+/* chain of thought: reasoning paths draw node by node, dead ends fade */
 const field = (() => {
   const canvas = document.getElementById("field");
   const ctx = canvas.getContext("2d");
-  const LINES = 34;
-  let w, h, dpr, mouse = { x: 0.5, y: 0.5 }, eased = { x: 0.5, y: 0.5 };
+  const INK = "11,31,58", STEP_MS = 900, HOLD_MS = 6500, FADE_MS = 1800;
+  let w, h, dpr, chains = [];
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  function resize() {
+  function makeChain(top, bottom, delay) {
+    const cols = Math.max(5, Math.round(w / 170));
+    const xs = Array.from({ length: cols }, (_, i) => (w * (i + 0.5)) / cols + rand(-18, 18));
+    const main = xs.map(x => ({ x, y: rand(top, bottom) }));
+    const branches = [];
+    main.slice(0, -1).forEach((n, i) => {
+      if (Math.random() < 0.55) {
+        const to = { x: xs[i + 1] + rand(-30, 10), y: Math.min(bottom + 30, Math.max(top - 30, n.y + rand(-1, 1) * (bottom - top) * 0.9)) };
+        branches.push({ at: i, from: n, to });
+      }
+    });
+    return { main, branches, start: performance.now() + delay };
+  }
+
+  function rebuild() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    chains = [makeChain(h * 0.1, h * 0.24, 0), makeChain(h * 0.78, h * 0.92, STEP_MS * 2.5)];
   }
 
-  function ribbonY(x, i, t) {
-    const u = x / w;
-    const center = h * (0.6 + 0.04 * Math.sin(u * 2.6 + t * 0.08) + (eased.y - 0.5) * 0.02);
-    const spread = h * 0.13 * Math.sin(u * 2 + t * 0.11 + (eased.x - 0.5) * 0.4);
-    const k = i / (LINES - 1) - 0.5;
-    return center + spread * k + Math.sin(u * 6 + t * 0.22 + k * 2) * 3 * (0.4 + Math.abs(k));
-  }
-
-  function draw(t) {
-    ctx.clearRect(0, 0, w, h);
-    eased.x += (mouse.x - eased.x) * 0.015; eased.y += (mouse.y - eased.y) * 0.015;
-    const step = Math.max(6, w / 180);
-    for (let i = 0; i < LINES; i++) {
-      const k = Math.abs(i / (LINES - 1) - 0.5) * 2;
-      ctx.beginPath();
-      for (let x = -step; x <= w + step; x += step) {
-        const y = ribbonY(x, i, t);
-        x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = `rgba(11,31,58,${0.38 - k * 0.28})`;
-      ctx.lineWidth = i === 0 || i === LINES - 1 ? 1.2 : 0.8;
-      ctx.stroke();
+  function curve(a, b, p) {
+    const mx = (a.x + b.x) / 2;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    if (p >= 1) { ctx.bezierCurveTo(mx, a.y, mx, b.y, b.x, b.y); return; }
+    const steps = 24;
+    for (let i = 1; i <= steps * p; i++) {
+      const t = i / steps, u = 1 - t;
+      const x = u * u * u * a.x + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * b.x;
+      const y = u * u * u * a.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * b.y;
+      ctx.lineTo(x, y);
     }
   }
+  const dot = (n, r, alpha, hollow) => {
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    if (hollow) { ctx.strokeStyle = `rgba(${INK},${alpha})`; ctx.lineWidth = 1; ctx.stroke(); }
+    else { ctx.fillStyle = `rgba(${INK},${alpha})`; ctx.fill(); }
+  };
 
-  function loop(ms) { draw(ms / 1000); if (!reduceMotion) requestAnimationFrame(loop); }
-  addEventListener("pointermove", e => (mouse = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }), { passive: true });
-  addEventListener("resize", resize);
-  return { start() { resize(); requestAnimationFrame(loop); } };
+  function drawChain(c, now) {
+    const steps = c.main.length - 1;
+    const total = steps * STEP_MS;
+    const t = now - c.start;
+    if (t < 0) return;
+    if (t > total + HOLD_MS + FADE_MS) { Object.assign(c, makeChain(Math.min(...c.main.map(n => n.y)) > h / 2 ? h * 0.78 : h * 0.1, Math.min(...c.main.map(n => n.y)) > h / 2 ? h * 0.92 : h * 0.24, 600)); return; }
+    const fade = t > total + HOLD_MS ? 1 - (t - total - HOLD_MS) / FADE_MS : 1;
+    const progress = Math.min(steps, t / STEP_MS);
+
+    c.branches.forEach(b => {
+      const p = Math.min(1, Math.max(0, progress - b.at) * 1.3);
+      if (p <= 0) return;
+      const life = Math.max(0, 1 - Math.max(0, progress - b.at - 1.2) / 1.5);
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = `rgba(${INK},${0.22 * life * fade})`; ctx.lineWidth = 1;
+      curve(b.from, b.to, p); ctx.stroke();
+      ctx.setLineDash([]);
+      if (p >= 1) dot(b.to, 3, 0.3 * life * fade, true);
+    });
+
+    for (let i = 0; i < steps; i++) {
+      const p = Math.min(1, Math.max(0, progress - i));
+      if (p <= 0) break;
+      ctx.strokeStyle = `rgba(${INK},${0.5 * fade})`; ctx.lineWidth = 1.4;
+      curve(c.main[i], c.main[i + 1], p); ctx.stroke();
+    }
+    c.main.forEach((n, i) => {
+      if (i > progress) return;
+      const last = i === steps;
+      dot(n, last ? 5 : 3.2, (last ? 0.9 : 0.6) * fade, false);
+      if (last && progress >= steps) {
+        const pulse = ((t - total) % 2400) / 2400;
+        dot(n, 5 + pulse * 14, 0.35 * (1 - pulse) * fade, true);
+      }
+    });
+  }
+
+  function loop(now) {
+    ctx.clearRect(0, 0, w, h);
+    chains.forEach(c => drawChain(c, now));
+    requestAnimationFrame(loop);
+  }
+  function still() {
+    ctx.clearRect(0, 0, w, h);
+    chains.forEach(c => { c.start = -1e9; drawChain(Object.assign(c, { start: performance.now() - (c.main.length - 1) * STEP_MS - 1 }), performance.now()); });
+  }
+  addEventListener("resize", () => { rebuild(); if (reduceMotion) still(); });
+  return { start() { rebuild(); reduceMotion ? still() : requestAnimationFrame(loop); } };
 })();
 field.start();
 
@@ -396,15 +449,13 @@ field.start();
 const nav = document.getElementById("nav");
 const canvasEl = document.getElementById("field");
 const heroCopy = document.getElementById("hero-copy");
-const wordmark = document.getElementById("wordmark");
 let ticking = false;
 function onScroll() {
   const y = scrollY;
   nav.classList.toggle("solid", y > 40);
   if (!reduceMotion && y < innerHeight * 1.2) {
     canvasEl.style.transform = `translateY(${y * 0.35}px)`;
-    wordmark.style.transform = `translateY(${y * 0.2}px)`;
-    heroCopy.style.transform = `translateY(${y * -0.12}px)`;
+    heroCopy.style.transform = `translateY(${y * 0.18}px)`;
     heroCopy.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.6));
   }
   ticking = false;
