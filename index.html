@@ -258,8 +258,8 @@ dialog header div { display: flex; gap: 8px; }
   <div class="wrap">
     <a class="logo" href="#"><i><b></b><b></b><b></b></i>lucid</a>
     <div class="links">
-      <a href="#skills">Skills</a>
       <a href="#examples">Examples</a>
+      <a href="#skills">Skills</a>
       <a href="#install">Install</a>
       <a class="gh" href="https://github.com/amit-mainemer/lucid">GitHub</a>
     </div>
@@ -288,14 +288,6 @@ dialog header div { display: flex; gap: 8px; }
       <div class="pr reveal d2"><span class="n">03</span><b>Proof</b><p>Shows where each answer comes from.</p></div>
       <div class="pr reveal d3"><span class="n">04</span><b>Plan first</b><p>Plan, build, then check.</p></div>
     </div>
-  </div>
-</section>
-
-<section id="skills">
-  <div class="wrap">
-    <div class="kicker reveal">Skills</div>
-    <h2 class="reveal d1">Six skills.<br><span>Nothing hidden.</span></h2>
-    <div class="grid reveal d2" id="grid"></div>
   </div>
 </section>
 
@@ -464,6 +456,15 @@ WHERE id = $2 AND credits &gt;= $1;</pre>
     </div>
   </div>
 </section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="kicker reveal">Skills</div>
+    <h2 class="reveal d1">Six skills.<br><span>Nothing hidden.</span></h2>
+    <div class="grid reveal d2" id="grid"></div>
+  </div>
+</section>
+
 
 <section id="flow">
   <div class="wrap">
@@ -646,7 +647,6 @@ const field = (() => {
   return { start() { build(); if (reduceMotion) { draw(GROW + SETTLE); done = true; } else requestAnimationFrame(loop); } };
 })();
 field.start();
-
 
 
 /* parallax + nav */
