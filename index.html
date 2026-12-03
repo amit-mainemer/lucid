@@ -36,9 +36,7 @@ nav .links a:hover { color: var(--ink); }
 /* hero */
 .hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden; }
 #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
-.wordmark { position: absolute; left: 50%; top: 20vh; width: min(720px, 90vw); transform: translateX(-50%); will-change: transform; }
-.wordmark svg { display: block; width: 100%; height: auto; }
-.wordmark text { font: 900 230px var(--sans); letter-spacing: -15px; }
+.wordmark { position: absolute; left: 0; right: 0; top: 22vh; text-align: center; font: 900 clamp(96px, 19vw, 230px)/1 var(--sans); letter-spacing: -.065em; color: var(--ink); user-select: none; will-change: transform; }
 .hero-copy { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; padding: 0 20px; will-change: transform; }
 .tagline { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin: 0; }
 .tagline span { display: block; font-weight: 500; color: var(--muted); }
@@ -178,24 +176,7 @@ dialog header div { display: flex; gap: 8px; }
 
 <header class="hero">
   <canvas id="field" aria-hidden="true"></canvas>
-  <div class="wordmark" id="wordmark">
-    <svg viewBox="0 0 720 260" role="img" aria-label="lucid">
-      <defs>
-        <clipPath id="letters"><text x="360" y="210" text-anchor="middle">lucid</text></clipPath>
-        <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#2b5c99"/><stop offset="1" stop-color="#0a1a33"/>
-        </linearGradient>
-      </defs>
-      <text x="360" y="210" text-anchor="middle" fill="#eef2f8">lucid</text>
-      <g clip-path="url(#letters)">
-        <g id="tide">
-          <path id="swell-back" fill="#7fa6d9" opacity=".45"/>
-          <path id="swell-front" fill="url(#deep)"/>
-        </g>
-      </g>
-      <text x="360" y="210" text-anchor="middle" fill="none" stroke="#0b1f3a" stroke-opacity=".18" stroke-width="1.5">lucid</text>
-    </svg>
-  </div>
+  <div class="wordmark" id="wordmark">lucid</div>
   <div class="hero-copy" id="hero-copy">
     <h1 class="tagline">Understand your agent.<span>Readable AI workflows.</span></h1>
     <div class="cmd">
@@ -408,28 +389,7 @@ const field = (() => {
   return { start() { resize(); requestAnimationFrame(loop); } };
 })();
 field.start();
-/* liquid wordmark: slow swell and a breathing tide */
-(() => {
-  const W = 720, H = 260, back = document.getElementById("swell-back"), front = document.getElementById("swell-front"), tide = document.getElementById("tide");
-  const swell = (amp, len, y, phase) => {
-    let d = `M0 ${H + 40} L0 ${y}`;
-    for (let x = 0; x <= W + len; x += 6) d += ` L${x} ${(y + Math.sin((x / len) * Math.PI * 2 + phase) * amp).toFixed(1)}`;
-    return d + ` L${W + len} ${H + 40} Z`;
-  };
-  back.setAttribute("d", swell(9, 360, 92, 1.4));
-  front.setAttribute("d", swell(7, 300, 100, 0));
-  if (reduceMotion) { tide.setAttribute("transform", "translate(0 20)"); return; }
-  const start = performance.now();
-  function frame(now) {
-    const t = (now - start) / 1000;
-    const level = 22 + Math.sin(t * (Math.PI * 2 / 12)) * 22;
-    back.setAttribute("transform", `translate(${-((t * 14) % 360)} 0)`);
-    front.setAttribute("transform", `translate(${-((t * 22) % 300)} 0)`);
-    tide.setAttribute("transform", `translate(0 ${level.toFixed(2)})`);
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
+
 
 
 /* parallax + nav */
@@ -443,7 +403,7 @@ function onScroll() {
   nav.classList.toggle("solid", y > 40);
   if (!reduceMotion && y < innerHeight * 1.2) {
     canvasEl.style.transform = `translateY(${y * 0.35}px)`;
-    wordmark.style.transform = `translate(-50%, ${y * 0.2}px)`;
+    wordmark.style.transform = `translateY(${y * 0.2}px)`;
     heroCopy.style.transform = `translateY(${y * -0.12}px)`;
     heroCopy.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.6));
   }
