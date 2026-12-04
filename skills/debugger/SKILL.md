@@ -40,32 +40,44 @@ When the search space is wide (several services, a large log volume, many suspec
 
 ## Output
 
-Use exactly this structure. Keep it skimmable: a developer should understand the incident from the first two sections alone.
+Use exactly this structure. Short is the goal: a developer should get the whole incident in thirty seconds. All the thinking stays inside; only the result goes in the report.
 
-```markdown
+Hard rules:
+
+- **Root Cause**: at most 2 short lines, in plain words, the way you would say it out loud. No file paths, line numbers or call chains here.
+- **Conclusion**: exactly 3 lines, one sentence each.
+- **Evidence**: only code and logs. No numbered lists, no paragraphs between them. Each block gets a one-line caption (file and lines, or log source) and shows only the lines that prove the cause, about 10 lines at most. If a block needs a word of explanation, put it as a short comment inside the block. If there are no logs, show code only.
+- **Suggested Solution**: the fixed code first, then at most 3 short follow-up bullets (a few words each).
+- Nothing after the last section: no "no files were changed", no offers, no summary.
+
+````markdown
 # Incident: <one-line symptom>
 
 ## Root Cause
-<One or two sentences. The single underlying cause, with file:line or the component.>
+<1 to 2 plain lines: what breaks and why.>
 
 ## Conclusion
-- **Problem**: what went wrong.
-- **Impact**: who and what is affected, scale, since when.
-- **Why it manifests**: the trigger chain, from cause to visible symptom.
+- **What happened**: <one sentence, may name one function>
+- **Impact**: <who and how many, since when>
+- **Why now**: <the trigger or change that made it show up>
 
 ## Evidence
-1. **<What it proves>**: `path/to/file.ts:42`
-   ```
-   <short excerpt: log lines, code, diff, query result>
-   ```
-2. ...
-
-Ruled out: <hypothesis> because <evidence>.
-
-## Suggested Solution
-1. **Fix** (code / config / data / infra): what to change and where.
-2. **Verify**: how to confirm the fix works.
-3. **Prevent**: test, alert or guard that stops a repeat.
+`path/to/file.ts`, lines 41 to 47
+```
+<only the lines that prove it>
+```
+`app.log`, <what the lines are about>
+```
+<the exact log lines>
 ```
 
-If the root cause is not proven, title the section **Most Likely Root Cause**, state your confidence, and list what evidence would settle it.
+## Suggested Solution
+`path/to/file.ts`
+```
+<the fixed code>
+```
+- <follow-up, e.g. "Refund the 214 double charges">
+- <test, e.g. "Test two webhooks at once">
+````
+
+If the root cause is not proven, title the section **Most Likely Root Cause**, add your confidence in a few words, and add one bullet under Suggested Solution saying what evidence would settle it.
