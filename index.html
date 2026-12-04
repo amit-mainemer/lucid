@@ -6,6 +6,9 @@
 <title>lucid · Understand your agent</title>
 <meta name="description" content="Understand your agent. Readable AI workflows. Skills that make coding agents show their work.">
 <meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -124,6 +127,9 @@ h2 span { color: var(--muted); font-weight: 600; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .split pre { margin: 0; height: calc(100% - 22px); }
 .cap { display: block; font: 12px var(--code); color: var(--muted); margin-bottom: 6px; }
+.cap.gap { margin-top: 14px; }
+.prompt { display: flex; gap: 10px; align-items: baseline; font-size: 15px; color: var(--ink); background: var(--sunken); border-radius: 10px; padding: 10px 14px; margin: 0 0 20px !important; }
+.prompt span { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .checks { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .checks li { margin: 0; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 .checks li::before { content: "✓ "; color: var(--sea); font-weight: 700; }
@@ -299,82 +305,66 @@ dialog header div { display: flex; gap: 8px; }
 <section id="examples">
   <div class="wrap">
     <div class="kicker reveal">Output</div>
-    <h2 class="reveal d1">Read it in<br><span>thirty seconds.</span></h2>
+    <h2 class="reveal d1">Simple format.<br><span>Easy reading.</span></h2>
     <div class="window reveal d2">
       <div class="bar">
         <div class="tabs">
           <button aria-selected="true" data-tab="ex-debug" data-icon="debugger">debugger</button>
-          <button aria-selected="false" data-tab="ex-arch" data-icon="architect">architect</button>
           <button aria-selected="false" data-tab="ex-review" data-icon="code-reviewer">code-reviewer</button>
           <button aria-selected="false" data-tab="ex-spec" data-icon="tech-spec-writer">tech-spec</button>
           <button aria-selected="false" data-tab="ex-test" data-icon="write-test-suites">test-suites</button>
+          <button aria-selected="false" data-tab="ex-arch" data-icon="architect">architect</button>
         </div>
       </div>
       <div class="panel on" id="ex-debug">
-        <div class="phead"><b>Some users got their top up twice</b><span class="chip red">Root cause found</span></div>
+        <p class="prompt"><span>You</span>Some users were charged twice. Investigate the issue and tell me why.</p>
+        <div class="phead"><b>Some users were charged twice</b><span class="chip red">Root cause found</span></div>
 
         <h4>Root cause</h4>
-        <p class="callout">A race condition in the top up logic. The same top up ran twice at the same moment, both runs saw "not added yet", and both added the money to the user's balance.</p>
+        <p class="callout">A race condition in the charge logic. The same order was charged twice at the same moment: both runs saw "not paid yet", and both charged the card.</p>
 
         <h4>Conclusion</h4>
         <div class="tiles">
-          <div><span>What happened</span><code>applyTopUp</code> checks a flag, then saves. Nothing locks the row, so two runs pass the check together.</div>
-          <div><span>Impact</span>214 users got double balance. $9,300 in total since Dec 1.</div>
+          <div><span>What happened</span><code>chargeOrder</code> checks a flag, then charges and saves. Nothing locks the row, so two runs pass the check together.</div>
+          <div><span>Impact</span>214 users charged twice. $9,300 in total since Dec 1.</div>
           <div><span>Why now</span>The payment provider now retries after 3 s. Our handler takes 4 s, so the retry overlaps.</div>
         </div>
 
         <h4>Evidence</h4>
-        <div class="split">
-          <div><span class="cap">balance.service.ts</span>
-<pre><span class="ln mark">41</span>if (topUp.applied) return;
-<span class="ln">42</span>user.balance += topUp.amount;
-<span class="ln mark">43</span>await save(user, topUp);</pre></div>
-          <div><span class="cap">app.log · top up t_88</span>
-<pre>.201  run 1  applied? no
-.204  run 2  applied? no
-.950  run 1  balance 50 → 100
-.953  run 2  balance 100 → 150  <span class="hl">✗ twice</span></pre></div>
-        </div>
+        <span class="cap">payment.service.ts, lines 41 to 47</span>
+<pre><span class="ln mark">41</span>if (order.paid) {
+<span class="ln">42</span>  logger.warn(`User ${userId} already paid, aborting`);
+<span class="ln">43</span>  return;
+<span class="ln">44</span>}
+<span class="ln">45</span>await provider.charge(order.total);
+<span class="ln mark">46</span>await save(order, { paid: true });
+<span class="ln">47</span>logger.success(`User ${userId} was charged successfully`);</pre>
+        <span class="cap gap">app.log, order 8812</span>
+<pre>14:02:11.104 [INFO]    Webhook received for order 8812 (user 4471)
+14:02:14.106 [INFO]    Webhook received for order 8812 (user 4471)
+14:02:15.402 [SUCCESS] User 4471 was charged successfully
+14:02:18.405 [SUCCESS] User 4471 was charged successfully  <span class="hl">✗ twice</span></pre>
 
         <h4>Suggested solution</h4>
-<pre>UPDATE top_ups SET applied = true
-WHERE id = $1 AND applied = false;  -- only one run wins</pre>
-        <ul class="checks"><li>Unique key on the provider event id</li><li>Reverse the 214 double top ups</li><li>Test two webhooks at once</li></ul>
-      </div>
+        <span class="cap">order.repository.ts</span>
+<pre>async markPaidIfUnpaid(id: string): Promise&lt;boolean&gt; {
+  const res = await db.query(
+    'UPDATE orders SET paid = true WHERE id = $1 AND paid = false', [id]
+  );
+  return res.rowCount === 1;
+}</pre>
+        <span class="cap gap">payment.service.ts</span>
+<pre>async chargeOrder(order: Order) {
+  const claimed = await this.orders.markPaidIfUnpaid(order.id);
+  if (!claimed) {
+    logger.warn(`Order ${order.id} already paid, aborting`);
+    return;
+  }
 
-      <div class="panel" id="ex-arch">
-        <div class="phead"><b>New billing service</b><span class="chip">Pick: option B</span></div>
-
-        <h4>Summary</h4>
-        <p class="callout">Billing hides inside orders: money is a float, Stripe runs in the request, webhooks can charge twice. Move it to its own module.</p>
-
-        <h4>Findings</h4>
-        <ul class="findings">
-          <li><span class="sev c">Critical</span>Money stored as <code>float</code></li>
-          <li><span class="sev h">High</span>Stripe call in the request, no timeout</li>
-          <li><span class="sev h">High</span>Webhook retries charge twice</li>
-          <li><span class="sev m">Medium</span>N+1 query on invoice lines</li>
-        </ul>
-
-        <h4>Ranking</h4>
-        <div class="scroll"><table class="score">
-          <tr><th>Option</th><th>Works</th><th>Scales</th><th>Recovers</th><th>Secure</th><th>Simple</th><th>Effort</th></tr>
-          <tr><td>A · Patch orders</td><td>6</td><td>4</td><td>5</td><td>6</td><td>7</td><td>S</td></tr>
-          <tr class="pick"><td>B · Billing module</td><td>9</td><td>8</td><td>9</td><td>9</td><td>8</td><td>M</td></tr>
-          <tr><td>C · Microservice</td><td>9</td><td>9</td><td>8</td><td>8</td><td>5</td><td>L</td></tr>
-        </table></div>
-
-        <h4>Option B in detail</h4>
-        <div class="aspects">
-          <div><span>Data</span>Money in <code>bigint</code> cents</div>
-          <div><span>Indexes</span><code>(customer_id, created_at)</code></div>
-          <div><span>API</span>Idempotency key on writes</div>
-          <div><span>Patterns</span>Adapter, outbox, repository</div>
-          <div><span>Concurrency</span>Ledger writes in one transaction</div>
-          <div><span>Faults</span>Queue, retries, circuit breaker</div>
-          <div><span>Security</span>Signed webhooks, no card data</div>
-          <div><span>Observability</span>Payment latency and failure alerts</div>
-        </div>
+  await this.provider.charge(order.total, order.id);
+  logger.success(`Order ${order.id} was charged successfully`);
+}</pre>
+        <ul class="checks"><li>Refund the 214 double charges</li><li>Test two webhooks at once</li></ul>
       </div>
 
       <div class="panel" id="ex-review">
@@ -461,6 +451,41 @@ WHERE id = $1 AND applied = false;  -- only one run wins</pre>
             <div><span>Steps</span><ol><li>Stop the recommendation service</li><li>Open any product page</li></ol></div>
             <div><span>Expected</span><ul class="checks tight"><li>Page loads under 2 s</li><li>Section is hidden</li><li>Error is logged once</li></ul></div>
           </div>
+        </div>
+      </div>
+
+      <div class="panel" id="ex-arch">
+        <div class="phead"><b>New billing service</b><span class="chip">Pick: option B</span></div>
+
+        <h4>Summary</h4>
+        <p class="callout">Billing hides inside orders: money is a float, Stripe runs in the request, webhooks can charge twice. Move it to its own module.</p>
+
+        <h4>Findings</h4>
+        <ul class="findings">
+          <li><span class="sev c">Critical</span>Money stored as <code>float</code></li>
+          <li><span class="sev h">High</span>Stripe call in the request, no timeout</li>
+          <li><span class="sev h">High</span>Webhook retries charge twice</li>
+          <li><span class="sev m">Medium</span>N+1 query on invoice lines</li>
+        </ul>
+
+        <h4>Ranking</h4>
+        <div class="scroll"><table class="score">
+          <tr><th>Option</th><th>Works</th><th>Scales</th><th>Recovers</th><th>Secure</th><th>Simple</th><th>Effort</th></tr>
+          <tr><td>A · Patch orders</td><td>6</td><td>4</td><td>5</td><td>6</td><td>7</td><td>S</td></tr>
+          <tr class="pick"><td>B · Billing module</td><td>9</td><td>8</td><td>9</td><td>9</td><td>8</td><td>M</td></tr>
+          <tr><td>C · Microservice</td><td>9</td><td>9</td><td>8</td><td>8</td><td>5</td><td>L</td></tr>
+        </table></div>
+
+        <h4>Option B in detail</h4>
+        <div class="aspects">
+          <div><span>Data</span>Money in <code>bigint</code> cents</div>
+          <div><span>Indexes</span><code>(customer_id, created_at)</code></div>
+          <div><span>API</span>Idempotency key on writes</div>
+          <div><span>Patterns</span>Adapter, outbox, repository</div>
+          <div><span>Concurrency</span>Ledger writes in one transaction</div>
+          <div><span>Faults</span>Queue, retries, circuit breaker</div>
+          <div><span>Security</span>Signed webhooks, no card data</div>
+          <div><span>Observability</span>Payment latency and failure alerts</div>
         </div>
       </div>
     </div>
