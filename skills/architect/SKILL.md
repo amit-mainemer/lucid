@@ -37,12 +37,14 @@ Check each one. Report only what you can point to in the code, with `file:line`.
 
 ## 3. Design the options
 
-For each real problem, give 2 or 3 options. Usually: do the minimum, the targeted fix, and the full redesign.
+Give 2 or 3 options for the decision as a whole, not per problem. Usually: do the minimum, the targeted fix, and the full redesign.
 
-For each option:
-- **What changes**: files, modules and new components, with explicit names (`OrderPricingService`, `orders/pricing/`, `ORDER_STATUS`), never "a new service".
-- **Pattern** if one fits (repository, strategy, adapter, outbox, CQRS, saga, circuit breaker, dataloader). Say why it fits here. Don't add a pattern the problem doesn't need.
-- **Trade offs**: what it costs (effort, risk, complexity, migration) and what it buys.
+For each option, work out:
+- **What changes**: modules and new components, with explicit names (`OrderPricingService`, `orders/pricing/`, `ORDER_STATUS`), never "a new service".
+- **Pattern** if one fits (repository, strategy, adapter, outbox, circuit breaker, dataloader). Don't add a pattern the problem doesn't need.
+- **Trade off**: what it costs and what it buys.
+
+Think through all of it. Only the result goes in the report.
 
 ## 4. Rank
 
@@ -60,42 +62,51 @@ Recommend one option. If two are close, pick the simpler one.
 
 ## Output
 
-```markdown
+Think as deep as you need. Hand back something a teammate reads in two minutes. The whole report fits on one screen, about 50 lines.
+
+Hard rules:
+
+- **Summary**: at most 3 short lines in plain words: what is wrong today and what you recommend.
+- **Findings**: at most 5, only the ones that affect this decision. One line each: severity, problem, `file:line`.
+- **Options**: 2 or 3. Each is one line on what it is, plus one line on the trade off.
+- **Ranking**: the table below. Nothing else.
+- **Recommended option**: up to 6 short aspect lines (only the aspects that matter here, such as data, API, patterns, concurrency, faults, security, observability) and a repo structure of at most 10 lines.
+- **Plan**: at most 5 steps, one line each.
+- **Open questions**: at most 3, each with your suggested default.
+- No code, interfaces, config objects, unit math, performance budgets or day estimates beyond S, M, L. Those belong in a tech spec (`tech-spec-writer`).
+- Nothing after the last section: no "no files changed", no offers to save, no summary.
+
+````markdown
 # Architecture: <topic>
 
 ## Summary
-<3 to 5 sentences: the state of the system, the main problems, the recommendation.>
-
-## Current structure
-<short module map or diagram of what exists, and where it hurts>
+<1 to 3 plain lines>
 
 ## Findings
-| # | Problem | Where | Impact | Severity |
-|---|---|---|---|---|
-| A1 | N+1 loading order items | `orders/service.ts:88` | 200 queries per page at 100 orders | High |
+- **High**: <problem> `file.ts:42`
+- **Medium**: <problem> `file.ts:88`
 
 ## Options
-### Option 1: <name>
-<what changes, names, pattern, trade offs>
-
-### Option 2: <name>
-...
+1. **<name>**: <what it is>. <trade off>.
+2. **<name>**: <what it is>. <trade off>.
+3. **<name>**: <what it is>. <trade off>.
 
 ## Ranking
-| Option | Functionality | Scalability | Fault tolerance | Security | Clean and simple | Effort |
+| Option | Works | Scales | Recovers | Secure | Simple | Effort |
 |---|---|---|---|---|---|---|
-| 1 | 8 | 5 | 6 | 8 | 9 | S |
-| 2 | 9 | 9 | 8 | 8 | 7 | M |
+| 1 | 6 | 4 | 5 | 6 | 7 | S |
+| 2 | 9 | 8 | 9 | 9 | 8 | M |
 
-## Recommendation
-<the option, why, and the proposed repo structure>
+## Recommended: option <n>
+- **Data**: <one line>
+- **Patterns**: <one line>
+- **Faults**: <one line>
 
 ```
 src/
-  orders/
-    pricing/
-      order-pricing.service.ts
-      pricing.constants.ts
+  billing/
+    invoice.service.ts
+    stripe.adapter.ts
 ```
 
 ## Plan
@@ -103,5 +114,5 @@ src/
 2. ...
 
 ## Open questions
-- <decision the team must make, with your suggested default>
-```
+- <question>? Suggested: <default>.
+````
