@@ -12,6 +12,7 @@ When a task matches a skill, read that `SKILL.md` and follow it:
 | Review a diff or PR | `skills/code-reviewer/SKILL.md` |
 | Build a large feature | `skills/deep-coder/SKILL.md` |
 | Write a test suite | `skills/write-test-suites/SKILL.md` |
+| Index a large repo for agents | `skills/index-large-repo/SKILL.md` |
 
 ## Rules for editing this repo
 

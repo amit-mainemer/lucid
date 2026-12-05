@@ -35,9 +35,10 @@ Website: **[amit-mainemer.github.io/lucid](https://amit-mainemer.github.io/lucid
 |---|---|---|
 | [`debugger`](skills/debugger/SKILL.md) | Root Cause, Conclusion, Evidence, Suggested Solution | read only |
 | [`architect`](skills/architect/SKILL.md) | Findings, options with trade offs, ranking on 5 areas, a plan and repo structure | read only |
-| [`tech-spec-writer`](skills/tech-spec-writer/SKILL.md) | Overview, diagrams, UI, DB tables, OpenAPI YAML, config, migration, open questions | writes docs |
-| [`code-reviewer`](skills/code-reviewer/SKILL.md) | Critical / High / Medium / Low comments (TL;DR, reasoning, fix) and 1 to 10 scores on 6 areas | read only |
-| [`deep-coder`](skills/deep-coder/SKILL.md) | Spec, architecture pass, code in files under 300 lines, review by another model | writes code |
+| [`tech-spec-writer`](skills/tech-spec-writer/SKILL.md) | A product outline you approve first (product, data, plain language plan), then diagrams, UI, DB tables, OpenAPI YAML, config, migration, open questions | writes docs |
+| [`code-reviewer`](skills/code-reviewer/SKILL.md) | Critical / High / Medium / Low comments (TL;DR, reasoning, fix), 1 to 10 scores on 6 areas, and short inline comments when it reviews a PR | read only |
+| [`deep-coder`](skills/deep-coder/SKILL.md) | Spec, architecture pass, code that follows the house conventions, review by another model, AGENTS.md kept current | writes code |
+| [`index-large-repo`](skills/index-large-repo/SKILL.md) | A short root `AGENTS.md` map, a `CONTEXT.md` per service, and `docs/CODE_CONVENTIONS.md` | writes docs |
 | [`write-test-suites`](skills/write-test-suites/SKILL.md) | `test/{feature}-test-suites.md` with IDs like `CHK-01`, permissions and happy flows first | writes docs |
 
 ## Agents
@@ -93,6 +94,7 @@ Skills load on their own when the request matches. You can also call them direct
 | Review | `/code-reviewer` | `/review` |
 | Build | `/deep-coder add a support chat` | `/build add a support chat` |
 | Tests | `/write-test-suites checkout` | `/test-suites checkout` |
+| Index | `/index-large-repo` | `/index` |
 
 In other harnesses, ask in plain words ("use the debugger skill on this error").
 

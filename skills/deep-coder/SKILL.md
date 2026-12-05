@@ -17,7 +17,7 @@ A request like "add a chat so users can reach us" is not buildable. Before writi
 
 1. Read the codebase: `AGENTS.md`, `CLAUDE.md`, structure, existing patterns.
 2. Write a spec with the **tech-spec-writer** skill: overview, diagrams, UI, database structure, API design, configuration, migration, open questions. Add an **Edge cases** list (concurrency, limits, bad input, slow or offline network, partial failure, permissions, scale) and a **Files** list (each file to create or change, one line each).
-3. Ask the open questions in one batch, with a suggested default for each so the user can just say yes. Don't start coding while a decision that changes the design is still open.
+3. The spec skill first shows a product outline and waits for the user to approve it. Ask the open questions in that same message, with a suggested default for each so the user can just say yes. Don't start coding while a decision that changes the design is still open.
 
 ## 2. Architecture pass
 
@@ -27,15 +27,26 @@ Fold its recommendation into the spec: repo structure, explicit names, patterns.
 
 ## 3. Implement
 
-- **Files under 300 lines.** Split by responsibility before you reach the limit.
-- **Small, named functions.** One job each. The name says what it does, so it needs no comment.
-- **Few comments.** Comment only the *why* the code can't say: a workaround, a business rule, a constraint. Never restate the code.
-- **Constants and types, not magic values.** Statuses, roles, limits, event names, routes and config keys go in constants or enums, at the narrowest level that owns them: module, then service, then project. Reuse what exists before adding new ones.
+Follow the **Conventions** below, then:
+
 - **Explicit names** for files, modules, functions and types, following the architect's structure.
 - **Follow the house style** of the codebase over your own preferences.
 - **Validate at the edges**: user input, API payloads, external data. Trust nothing you didn't produce.
 - **Handle errors where you can act on them.** No silent catches. Add timeouts to remote calls.
 - Work in vertical slices (data, then service, then UI) and keep the build green after each one. Run the existing tests and linters as you go.
+
+### Conventions
+
+Project rules beat these. When a project is small or a throwaway, apply only what helps. When it is a production project, follow them in new code and suggest them where the existing code drifts.
+
+- **Short files.** No file over 300 lines of code. Split by responsibility before you reach the limit.
+- **Meaningful folders.** The folder structure follows the domain and matches the project's existing layout. When a folder holds more than 30 files, nest it into subfolders.
+- **No magic values.** Statuses, roles, limits, event names, routes and config keys live in constants or enums, never as bare strings or numbers.
+- **Small, named functions.** Break large functions into smaller ones whose names explain what they do. Good code reads like an article, not a math formula.
+- **No comments.** The code is the documentation. Comment only when the logic is truly hard to follow and a better name or a smaller function can't fix it.
+- **Layers in the backend.** Keep routers, business logic (services, handlers) and data access (repositories, models) apart, in the shape the project already uses.
+- **Types at the right scope.** Put each type where its users are: one file, a folder, a service, a few services, or the whole project. If the project needs shared types and has no place for them, suggest one.
+- **AI docs stay current.** When a change adds a module, a command, an env var or a convention, update `AGENTS.md` (or the project's `CLAUDE.md` or `docs/` for agents) in the same change.
 
 ## 4. Independent review
 
@@ -47,12 +58,15 @@ When the implementation is done:
 
 ## 5. Hand off
 
+Before you hand off, update `AGENTS.md` (or the project's `CLAUDE.md` or `docs/` for agents) with any new module, command, env var or convention. If a production project has no such file, create a short `AGENTS.md` and say so.
+
 ```markdown
 # Done: <feature>
 
 **What was built**: <2 or 3 sentences>
 **Spec**: `docs/specs/<feature>.md`
 **Files**: <list, one line each>
+**AI docs**: <what changed in AGENTS.md or docs/, or "no change needed">
 **Review**: PASS after N rounds. Scores: Functionality x, Scalability x, ...
 **Not done / follow ups**: <anything left, with the reason>
 **How to try it**: <commands or steps>

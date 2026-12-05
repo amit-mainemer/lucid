@@ -1,11 +1,13 @@
 {
   "name": "lucid",
-  "owner": { "name": "Amit Mainemer" },
+  "owner": {
+    "name": "Amit Mainemer"
+  },
   "plugins": [
     {
       "name": "lucid",
       "source": "./",
-      "description": "debugger, code-reviewer, deep-coder and write-test-suites skills."
+      "description": "debugger, architect, tech-spec-writer, code-reviewer, deep-coder, write-test-suites and index-large-repo skills."
     }
   ]
 }

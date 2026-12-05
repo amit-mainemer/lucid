@@ -1,9 +1,17 @@
 {
   "name": "lucid",
   "version": "0.1.0",
-  "description": "Skills that turn agent work into clear, readable artifacts: debugger, code-reviewer, deep-coder, write-test-suites.",
-  "author": { "name": "Amit Mainemer" },
+  "description": "Skills that turn agent work into clear, readable artifacts: debugger, architect, tech-spec-writer, code-reviewer, deep-coder, write-test-suites and index-large-repo.",
+  "author": {
+    "name": "Amit Mainemer"
+  },
   "repository": "https://github.com/amit-mainemer/lucid",
   "license": "MIT",
-  "keywords": ["skills", "debugging", "code-review", "testing", "agents"]
+  "keywords": [
+    "skills",
+    "debugging",
+    "code-review",
+    "testing",
+    "agents"
+  ]
 }
