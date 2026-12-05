@@ -35,9 +35,9 @@ Website: **[amit-mainemer.github.io/lucid](https://amit-mainemer.github.io/lucid
 |---|---|---|
 | [`debugger`](skills/debugger/SKILL.md) | Root Cause, Conclusion, Evidence, Suggested Solution | read only |
 | [`architect`](skills/architect/SKILL.md) | Findings, options with trade offs, ranking on 5 areas, a plan and repo structure | read only |
-| [`tech-spec-writer`](skills/tech-spec-writer/SKILL.md) | A product outline you approve first (product, data, plain language plan), then diagrams, UI, DB tables, OpenAPI YAML, config, migration, open questions | writes docs |
+| [`tech-spec-writer`](skills/tech-spec-writer/SKILL.md) | Full-stack or backend template. A product outline you approve first, then only the sections that apply: diagrams, UI, DB, OpenAPI, events and statuses, scale, fault tolerance, config, migration | writes docs |
 | [`code-reviewer`](skills/code-reviewer/SKILL.md) | Critical / High / Medium / Low comments (TL;DR, reasoning, fix), 1 to 10 scores on 6 areas, and short inline comments when it reviews a PR | read only |
-| [`deep-coder`](skills/deep-coder/SKILL.md) | Spec, architecture pass, code that follows the house conventions, review by another model, AGENTS.md kept current | writes code |
+| [`deep-coder`](skills/deep-coder/SKILL.md) | Spec, architecture pass, code that follows the house conventions, feature tests that act like real users, review by another model, AGENTS.md kept current | writes code |
 | [`index-large-repo`](skills/index-large-repo/SKILL.md) | A short root `AGENTS.md` map, a `CONTEXT.md` per service, and `docs/CODE_CONVENTIONS.md` | writes docs |
 | [`write-test-suites`](skills/write-test-suites/SKILL.md) | `test/{feature}-test-suites.md` with IDs like `CHK-01`, permissions and happy flows first | writes docs |
 
@@ -105,7 +105,8 @@ deep-coder
   1. tech-spec-writer   spec the feature, agree it with you
   2. architect          check the design, rank the options
   3. implement          small files, explicit names, constants
-  4. code-reviewer      on another model, fix Critical and High, max 3 rounds
+  4. verify             feature tests that act like real users, then run them
+  5. code-reviewer      on another model, fix Critical and High, max 3 rounds
 
 write-test-suites  ->  test/{feature}-test-suites.md  ->  run by hand or by an agent
 debugger           ->  root cause report               ->  fix with deep-coder

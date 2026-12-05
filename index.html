@@ -203,7 +203,7 @@ h2 span { color: var(--muted); font-weight: 600; }
 .meter i { width: 3px; height: 14px; background: var(--line); }
 .meter i.on { background: var(--ink); }
 
-.flow { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
 .step { padding-right: 20px; position: relative; }
 .step .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); position: relative; z-index: 1; }
 .step::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 1px; background: var(--ink); }
@@ -552,7 +552,8 @@ dialog header div { display: flex; gap: 8px; }
       <div class="step reveal"><div class="dot"></div><span class="n">01</span><b>Spec</b><p>Agree what to build.</p></div>
       <div class="step reveal d1"><div class="dot"></div><span class="n">02</span><b>Design</b><p>Pick the best option.</p></div>
       <div class="step reveal d2"><div class="dot"></div><span class="n">03</span><b>Build</b><p>Small, clear files.</p></div>
-      <div class="step reveal d3"><div class="dot"></div><span class="n">04</span><b>Review</b><p>A second model checks.</p></div>
+      <div class="step reveal d3"><div class="dot"></div><span class="n">04</span><b>Test</b><p>Real user requests, real checks.</p></div>
+      <div class="step reveal d3"><div class="dot"></div><span class="n">05</span><b>Review</b><p>A second model checks.</p></div>
     </div>
   </div>
 </section>
@@ -611,7 +612,7 @@ const REPO = "amit-mainemer/lucid";
 const SKILLS = [
   { name: "debugger", mode: "read only", line: "Finds the real cause. Shows the proof." },
   { name: "architect", mode: "read only", line: "Weighs the options. Picks one." },
-  { name: "tech-spec-writer", mode: "docs", line: "Product first. You approve, then the details." },
+  { name: "tech-spec-writer", mode: "docs", line: "Full-stack or backend. You approve the outline first." },
   { name: "code-reviewer", mode: "read only", line: "What's wrong, why, and the fix. Inline on your PR." },
   { name: "deep-coder", mode: "code", line: "Big features, built to your conventions." },
   { name: "write-test-suites", mode: "docs", line: "Tests anyone can run." },
@@ -784,7 +785,14 @@ async function openSkill(name) {
   const out = document.getElementById("v-body");
   out.innerHTML = "<p>Loading…</p>";
   viewer.showModal();
-  try { out.innerHTML = render(await loadSkill(name)); }
+  try {
+    out.innerHTML = render(await loadSkill(name));
+    out.querySelectorAll("a[href]").forEach(a => {
+      const href = a.getAttribute("href");
+      if (!/^(https?:|#|mailto:)/.test(href)) a.href = `https://github.com/${REPO}/blob/main/skills/${name}/${href}`;
+      if (!href.startsWith("#")) a.target = "_blank";
+    });
+  }
   catch (e) { out.innerHTML = `<p>Couldn't load it. <a href="https://github.com/${REPO}/blob/main/skills/${name}/SKILL.md">Read it on GitHub</a>.</p>`; }
   history.replaceState(null, "", `#skill/${name}`);
 }

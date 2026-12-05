@@ -48,7 +48,22 @@ Project rules beat these. When a project is small or a throwaway, apply only wha
 - **Types at the right scope.** Put each type where its users are: one file, a folder, a service, a few services, or the whole project. If the project needs shared types and has no place for them, suggest one.
 - **AI docs stay current.** When a change adds a module, a command, an env var or a convention, update `AGENTS.md` (or the project's `CLAUDE.md` or `docs/` for agents) in the same change.
 
-## 4. Independent review
+## 4. Verify with tests
+
+Before the review, prove the feature works the way a user or calling service will use it.
+
+1. **Find the test setup.** Look for the project's test framework, runner and existing tests, and follow their style and folders.
+2. **Write tests for this feature.** Focus on what the spec says users can do, not on internals:
+   - **Act like a real user.** An endpoint test sends a real request (method, path, headers, auth, body) to the running app or its test server, the way a client would.
+   - **Assert what the user gets.** Check the status code, the response body, the data that was saved and the events that were sent. Every assertion should tell you something useful about the feature.
+   - **No empty assertions.** Never `expect(true)`, `assert result`, "it didn't throw" or a check that only a mock was called. If a test can't fail when the feature breaks, it isn't a test.
+   - **Cover the paths that matter.** The main flow, permissions, bad input and the edge cases from the spec.
+3. **Run them**, plus the existing test suite. Fix what fails and run again until everything is green.
+4. **Check the overall structure.** Confirm the new code sits in the right layers and folders and that the build, linter and type checker pass.
+
+If the project has no test framework, or its architecture can't run tests (no test runner, no way to start the app in a test), don't fake it. Run what you can (build, linter, type checker, a manual request), and tell the user clearly: "I couldn't run the complete verification. It needs a testing framework first." Suggest which one fits the stack.
+
+## 5. Independent review
 
 When the implementation is done:
 
@@ -56,7 +71,7 @@ When the implementation is done:
 2. If it returns `REVIEW_RESULT: REJECT`, fix every Critical and High comment, then review again. At most 3 rounds. If it still rejects, stop and show the user what's left.
 3. Medium and Low comments: fix the cheap ones, list the rest.
 
-## 5. Hand off
+## 6. Hand off
 
 Before you hand off, update `AGENTS.md` (or the project's `CLAUDE.md` or `docs/` for agents) with any new module, command, env var or convention. If a production project has no such file, create a short `AGENTS.md` and say so.
 
@@ -67,6 +82,7 @@ Before you hand off, update `AGENTS.md` (or the project's `CLAUDE.md` or `docs/`
 **Spec**: `docs/specs/<feature>.md`
 **Files**: <list, one line each>
 **AI docs**: <what changed in AGENTS.md or docs/, or "no change needed">
+**Tests**: <n> feature tests added, <what they cover>. All passing. Or: "Complete verification not run: no testing framework".
 **Review**: PASS after N rounds. Scores: Functionality x, Scalability x, ...
 **Not done / follow ups**: <anything left, with the reason>
 **How to try it**: <commands or steps>
